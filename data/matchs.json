@@ -67,6 +67,28 @@
     },
     {
         "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500568-paris-fc/equipe/2026_616_U18F_5/saison",
+        "isoDate": "2026-12-05T13:30:00.000Z",
+        "date": "samedi 5 décembre 2026",
+        "home": "PARIS FC",
+        "away": "AAS SARCELLES",
+        "competition": "CHAMPIONNAT NATIONAL FÉMININ U19 - U18 F - U17 F - U16 F",
+        "round": "Journée 10",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500037-fc-rouen-1899/equipe/2026_184_SEM_1/saison",
+        "isoDate": "2026-12-05T13:45:00.000Z",
+        "date": "samedi 5 décembre 2026",
+        "home": "FC ROUEN",
+        "away": "VENDEE FC LA ROCHE",
+        "competition": "L3 - Senior",
+        "round": "Journée 14",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/524861-fc-fleury-91/equipe/2026_9753_SEM_2/saison",
         "isoDate": "2026-12-05T13:45:00.000Z",
         "date": "samedi 5 décembre 2026",
@@ -220,17 +242,6 @@
         "location": "N/A"
     },
     {
-        "sport": "handball",
-        "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121446/",
-        "isoDate": "2026-12-05T17:30:00.000Z",
-        "date": "samedi 5 décembre 2026",
-        "home": "AC BOULOGNE-BILLANCOURT",
-        "away": "ASPTT MULHOUSE/RIXHEIM",
-        "competition": "NATIONALE 1 MASCULINE 2026-2027",
-        "round": "JOURNÉE 11",
-        "location": "N/A"
-    },
-    {
         "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/560836-le-pays-du-valois-us/equipe/2026_199020_SEM_1/saison",
         "isoDate": "2026-12-05T17:30:00.000Z",
@@ -239,6 +250,17 @@
         "away": "CRETEIL F.",
         "competition": "N1 - Senior",
         "round": "Journée 11",
+        "location": "N/A"
+    },
+    {
+        "sport": "handball",
+        "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121446/",
+        "isoDate": "2026-12-05T17:30:00.000Z",
+        "date": "samedi 5 décembre 2026",
+        "home": "AC BOULOGNE-BILLANCOURT",
+        "away": "ASPTT MULHOUSE/RIXHEIM",
+        "competition": "NATIONALE 1 MASCULINE 2026-2027",
+        "round": "JOURNÉE 11",
         "location": "N/A"
     },
     {
@@ -261,6 +283,17 @@
         "away": "JSF NANTERRE",
         "competition": "BETCLICE",
         "round": "J10",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500247-paris-saint-germain/equipe/2026_364_U18F_4/saison",
+        "isoDate": "2026-12-06T12:00:00.000Z",
+        "date": "dimanche 6 décembre 2026",
+        "home": "PARIS SAINT-GERMAIN",
+        "away": "FCE MERIGNAC ARLAC",
+        "competition": "CHAMPIONNAT NATIONAL FÉMININ U19 - U18 F - U17 F - U16 F",
+        "round": "Journée 10",
         "location": "N/A"
     },
     {
@@ -364,33 +397,11 @@
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/500568-paris-fc/equipe/2026_616_U18F_5/saison",
-        "isoDate": "2026-12-06T13:30:00.000Z",
-        "date": "dimanche 6 décembre 2026",
-        "home": "PARIS FC",
-        "away": "AAS SARCELLES",
-        "competition": "CHAMPIONNAT NATIONAL FÉMININ U19 - U18 F - U17 F - U16 F",
-        "round": "Journée 10",
-        "location": "N/A"
-    },
-    {
-        "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/537103-le-mans-fc/equipe/2026_18056_U18F_2/saison",
         "isoDate": "2026-12-06T13:30:00.000Z",
         "date": "dimanche 6 décembre 2026",
         "home": "LE MANS FC",
         "away": "ANGERS SCO",
-        "competition": "CHAMPIONNAT NATIONAL FÉMININ U19 - U18 F - U17 F - U16 F",
-        "round": "Journée 10",
-        "location": "N/A"
-    },
-    {
-        "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/500247-paris-saint-germain/equipe/2026_364_U18F_4/saison",
-        "isoDate": "2026-12-06T13:30:00.000Z",
-        "date": "dimanche 6 décembre 2026",
-        "home": "PARIS SAINT-GERMAIN",
-        "away": "FCE MERIGNAC ARLAC",
         "competition": "CHAMPIONNAT NATIONAL FÉMININ U19 - U18 F - U17 F - U16 F",
         "round": "Journée 10",
         "location": "N/A"
@@ -518,22 +529,22 @@
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/524861-fc-fleury-91/equipe/2026_9753_SEF_3/saison",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/537103-le-mans-fc/equipe/2026_18056_SEF_3/saison",
         "isoDate": "2026-12-09T16:00:00.000Z",
         "date": "mercredi 9 décembre 2026",
-        "home": "FC FLEURY 91",
-        "away": "AJ AUXERRE",
+        "home": "LE MANS FC",
+        "away": "US SAINT MALO",
         "competition": "Coupe LFFP - J5 - Senior F",
         "round": "Journée 1",
         "location": "N/A"
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/537103-le-mans-fc/equipe/2026_18056_SEF_3/saison",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/524861-fc-fleury-91/equipe/2026_9753_SEF_3/saison",
         "isoDate": "2026-12-09T16:00:00.000Z",
         "date": "mercredi 9 décembre 2026",
-        "home": "LE MANS FC",
-        "away": "US SAINT MALO",
+        "home": "FC FLEURY 91",
+        "away": "AJ AUXERRE",
         "competition": "Coupe LFFP - J5 - Senior F",
         "round": "Journée 1",
         "location": "N/A"
@@ -594,6 +605,17 @@
         "location": "N/A"
     },
     {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500568-paris-fc/equipe/2026_616_SEF_2/saison",
+        "isoDate": "2026-12-11T20:00:00.000Z",
+        "date": "vendredi 11 décembre 2026",
+        "home": "PARIS FC",
+        "away": "OLYMPIQUE MARSEILLE",
+        "competition": "ARKEMA PREMIERE LIGUE - Senior F",
+        "round": "Journée 11",
+        "location": "N/A"
+    },
+    {
         "sport": "basketball",
         "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0092/clubs/idf0092056/equipes/200000005334545",
         "isoDate": "2026-12-11T20:00:00.000Z",
@@ -613,17 +635,6 @@
         "away": "ROUEN MÉTROPOLE BASKET - ASSOCIATION 1893",
         "competition": "ÉLIT2",
         "round": "J14",
-        "location": "N/A"
-    },
-    {
-        "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/500568-paris-fc/equipe/2026_616_SEF_2/saison",
-        "isoDate": "2026-12-11T20:00:00.000Z",
-        "date": "vendredi 11 décembre 2026",
-        "home": "PARIS FC",
-        "away": "OLYMPIQUE MARSEILLE",
-        "competition": "ARKEMA PREMIERE LIGUE - Senior F",
-        "round": "Journée 11",
         "location": "N/A"
     },
     {
@@ -943,6 +954,17 @@
         "away": "LE MANS SARTHE BASKET",
         "competition": "BETCLICE",
         "round": "J13",
+        "location": "N/A"
+    },
+    {
+        "sport": "handball",
+        "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-caisse-d-epargne-nationale-masculine-2026-2027-30617/",
+        "isoDate": "2026-12-18T19:00:00.000Z",
+        "date": "vendredi 18 décembre 2026",
+        "home": "PARIS SAINT-GERMAIN HANDBALL",
+        "away": "CESSON RENNES METROPOLE",
+        "competition": "COUPE DE FRANCE CAISSE D'EPARGNE NATIONALE MASCULINE 2026-2027",
+        "round": "1/4 DE FINALE",
         "location": "N/A"
     },
     {
