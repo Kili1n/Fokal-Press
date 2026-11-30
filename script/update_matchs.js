@@ -250,6 +250,106 @@ function parseUEFADate(dateStr, timeStr) {
 
 // --- SCRAPERS ---
 
+// --- FOOTBALL, REPLI : ancienne méthode par sélecteurs CSS ---
+// Utilisée quand les appels par mois (JSON) sont refusés : on fait défiler la page, qui charge elle-même les mois suivants,
+// puis on lit les blocs affichés. Renvoie les matchs à domicile entre aujourd'hui et +2 mois.
+function parseFFFDate(dateStr) {
+    if (!dateStr) return null;
+    const monthsMap = {
+        'jan': 0, 'janv': 0,
+        'fév': 1, 'fev': 1, 'févr': 1,
+        'mar': 2, 'mars': 2,
+        'avr': 3, 'avril': 3,
+        'mai': 4,
+        'juin': 5, 'jun': 5,
+        'jui': 6, 'juil': 6, 'juillet': 6,
+        'aoû': 7, 'aou': 7, 'août': 7,
+        'sep': 8, 'sept': 8,
+        'oct': 9,
+        'nov': 10,
+        'déc': 11, 'dec': 11
+    };
+    const parts = dateStr.toLowerCase().split(' ');
+    if (parts.length < 4) return null;
+    const day = parseInt(parts[1]);
+    const monthStr = parts[2].replace('.', '').trim();
+    const month = monthsMap[monthStr];
+    if (month === undefined) return null;
+    const year = parseInt(parts[3]);
+    const time = parts[5] ? parts[5].split('h') : [0, 0];
+    return new Date(year, month, day, parseInt(time[0] || 0), parseInt(time[1] || 0));
+}
+
+async function scrapeFFFDom(page, teamConfig, now, limitDate) {
+    // Défilement : la page charge les mois suivants au fur et à mesure
+    await page.evaluate(async () => {
+        await new Promise((resolve) => {
+            let totalHeight = 0;
+            const distance = 100;
+            const timer = setInterval(() => {
+                const scrollHeight = document.body.scrollHeight;
+                window.scrollBy(0, distance);
+                totalHeight += distance;
+                if (totalHeight >= scrollHeight) {
+                    clearInterval(timer);
+                    resolve();
+                }
+            }, 100);
+        });
+    });
+    await new Promise(r => setTimeout(r, 1000));
+    await page.waitForNetworkIdle({ idleTime: 1000, timeout: 8000 }).catch(() => {});
+
+    // Identification du club : l'équipe qui apparaît le plus souvent sur la page
+    let targetTeam = await page.evaluate(() => {
+        const blocks = Array.from(document.querySelectorAll('app-match-score'));
+        if (blocks.length === 0) return null;
+        const counts = {};
+        blocks.forEach(b => {
+            const home = b.querySelector('.recevant .equipe-name')?.innerText.trim();
+            const away = b.querySelector('.visiteur .equipe-name')?.innerText.trim();
+            if (home) counts[home] = (counts[home] || 0) + 1;
+            if (away) counts[away] = (counts[away] || 0) + 1;
+        });
+        return Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b, null);
+    });
+    if (!targetTeam) targetTeam = teamConfig.name;
+    const targetNorm = normalize(targetTeam);
+
+    const data = await page.evaluate(() => {
+        return Array.from(document.querySelectorAll('app-match-score')).map(block => {
+            const compLink = block.querySelector('.match-score-competition a');
+            return {
+                dateRaw: block.querySelector('.schedule-match')?.innerText.trim() || "",
+                home: block.querySelector('.recevant .equipe-name')?.innerText.trim() || "N/A",
+                away: block.querySelector('.visiteur .equipe-name')?.innerText.trim() || "N/A",
+                competition: compLink?.childNodes[0]?.textContent.trim() || "Football",
+                round: compLink?.querySelector('.text-xs')?.innerText.trim() || "N/A"
+            };
+        });
+    });
+
+    const out = [];
+    data.forEach(m => {
+        const matchDate = parseFFFDate(m.dateRaw);
+        if (matchDate && matchDate >= now && matchDate <= limitDate && normalize(m.home) === targetNorm) {
+            out.push({
+                sport: "football",
+                sourceUrl: teamConfig.url,
+                isoDate: matchDate.toISOString(),
+                date: matchDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }),
+                home: teamConfig.name,
+                away: m.away,
+                competition: m.competition,
+                round: m.round,
+                location: "N/A",
+                timestamp: matchDate.getTime()
+            });
+        }
+    });
+    return out;
+}
+
 // --- FOOTBALL : lecture des données JSON de epreuves.fff.fr (plus aucun sélecteur CSS) ---
 // Les matchs d'une page viennent de deux endroits : l'état JSON embarqué dans la page (<script id="ng-state">)
 // et les réponses /api/data/matches chargées par la page quand on défile jusqu'aux mois suivants.
@@ -280,10 +380,13 @@ async function scrapeFootball(page) {
     const limitDate = new Date();
     limitDate.setMonth(now.getMonth() + 2); // Filtre à 2 mois
 
-    const teams = process.env.SCRAPE_LIMIT ? FOOTBALL_URLS.slice(0, Number(process.env.SCRAPE_LIMIT)) : FOOTBALL_URLS;
+    // Options de test : SCRAPE_LIMIT=N (N premières équipes) ou SCRAPE_ONLY=BEAUVAIS (équipes dont le nom contient ce texte)
+    let teams = process.env.SCRAPE_LIMIT ? FOOTBALL_URLS.slice(0, Number(process.env.SCRAPE_LIMIT)) : FOOTBALL_URLS;
+    if (process.env.SCRAPE_ONLY) teams = FOOTBALL_URLS.filter(t => t.name.toUpperCase().includes(process.env.SCRAPE_ONLY.toUpperCase()));
 
     let blocked = 0;          // pages refusées (403) consécutives
     let blockedMonths = 0;    // équipes consécutives dont les appels par mois ont été refusés
+    let cssTried = 0, cssAdded = 0, cssUseless = false;   // repli par sélecteurs CSS : abandonné s'il n'apporte rien
     let monthApiBlocked = false;   // une fois les appels par mois refusés, on n'insiste plus : on lit seulement les données déjà dans chaque page
     for (const [teamIdx, teamConfig] of teams.entries()) {
         const idEquipe = fffTeamIdFromUrl(teamConfig.url);
@@ -404,6 +507,29 @@ async function scrapeFootball(page) {
                     if (!validDate) reasons.push(`Date invalide ("${d.date}")`);
                     else if (!isWithinRange) reasons.push(`Date hors limite (${matchDate.toLocaleDateString()} n'est pas entre aujourd'hui et +2 mois)`);
                     debugReasons.push(`Match ${id} (${homeName} vs ${awayName}) -> REJETÉ : ${reasons.join(' | ')}`);
+                }
+            }
+
+            // 4 bis. Mois suivants non lus par l'API : repli sur l'ancienne méthode (défilement + sélecteurs CSS)
+            if ((monthsFailed || monthApiBlocked) && !cssUseless) {
+                try {
+                    const domMatches = await scrapeFFFDom(page, teamConfig, now, limitDate);
+                    let added = 0;
+                    domMatches.forEach(m => {
+                        const dup = Array.from(futureMatchesMap.values()).some(x =>
+                            x.sourceUrl === m.sourceUrl && x.isoDate === m.isoDate && normalize(x.away) === normalize(m.away));
+                        if (!dup) { futureMatchesMap.set(`dom:${m.sourceUrl}|${m.isoDate}|${m.away}`, m); added++; }
+                    });
+                    filteredCount += added;
+                    cssTried++;
+                    cssAdded += added;
+                    if (added > 0) console.log(`   ↪ ${teamConfig.name} : +${added} match(s) lus par défilement de la page (sélecteurs CSS).`);
+                    if (cssTried >= 3 && cssAdded === 0) {
+                        cssUseless = true;
+                        console.log("ℹ️ Le défilement n'apporte aucun match de plus sur 3 équipes : repli abandonné pour la suite (mois suivants refusés par le site).");
+                    }
+                } catch (e) {
+                    console.error(`   ⚠️ Repli CSS impossible pour ${teamConfig.name} :`, e.message);
                 }
             }
 
