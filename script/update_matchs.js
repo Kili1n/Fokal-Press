@@ -127,6 +127,10 @@ const UEFA_URLS = [
 
 const OUTPUT_FILE = 'data/matchs.json';
 
+// Pages dont les données n'ont pas pu être rafraîchies (accès refusé 403, ou arrêt après plusieurs refus) :
+// on conserve alors leurs matchs à venir du fichier actuel au lieu de les perdre.
+const blockedUrls = new Set();
+
 // --- UTILS ---
 const normalize = (str) => {
     if (!str) return '';
@@ -297,7 +301,9 @@ async function scrapeFootball(page) {
 
     const teams = process.env.SCRAPE_LIMIT ? FOOTBALL_URLS.slice(0, Number(process.env.SCRAPE_LIMIT)) : FOOTBALL_URLS;
 
-    for (let teamConfig of teams) {
+    let blocked = 0;          // pages refusées (403) consécutives
+    let blockedMonths = 0;    // équipes consécutives dont les appels par mois ont été refusés
+    for (const [teamIdx, teamConfig] of teams.entries()) {
         const idEquipe = fffTeamIdFromUrl(teamConfig.url);
         const found = new Map();   // id du match -> données JSON du match
 
@@ -312,7 +318,19 @@ async function scrapeFootball(page) {
 
         try {
             await page.evaluate(() => document.body.innerHTML = '').catch(() => {});
-            await page.goto(teamConfig.url, { waitUntil: 'networkidle2', timeout: 45000 });
+            const resp = await page.goto(teamConfig.url, { waitUntil: 'networkidle2', timeout: 45000 });
+            if (resp && resp.status() === 403) {
+                blocked++;
+                blockedUrls.add(teamConfig.url);
+                console.log(`⛔ ${teamConfig.name} : accès refusé (403), équipe ignorée.`);
+                if (blocked >= 3) {
+                    console.log("⛔ 3 refus de suite : arrêt du football (les matchs actuels des équipes restantes sont conservés).");
+                    teams.slice(teamIdx + 1).forEach(t => blockedUrls.add(t.url));
+                    break;
+                }
+                continue;
+            }
+            blocked = 0;
             await page.waitForSelector('script#ng-state', { timeout: 10000 });
 
             // 1. Gestion des cookies
@@ -350,29 +368,25 @@ async function scrapeFootball(page) {
                     collectFFFMatches(res.body, found);
                     if (res.body['hydra:totalItems'] > 20) console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : ${res.body['hydra:totalItems']} matchs, seuls les 20 premiers sont lus.`);
                 } else {
+                    // Refus ou erreur : on n'insiste pas (aucun autre appel pour cette équipe)
                     monthsFailed = true;
-                    console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : réponse ${res.status} (mois ignoré).`);
+                    console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : réponse ${res.status}, équipe ignorée (ses matchs actuels sont conservés).`);
+                    break;
                 }
                 await new Promise(r => setTimeout(r, 400));
             }
 
-            // Repli si un mois n'a pas pu être lu : défilement de la page, qui charge les mois suivants (réponses captées plus haut)
             if (monthsFailed) {
-                await page.evaluate(async () => {
-                    await new Promise((resolve) => {
-                        let totalHeight = 0;
-                        let timer = setInterval(() => {
-                            window.scrollBy(0, 100);
-                            totalHeight += 100;
-                            if (totalHeight >= document.body.scrollHeight) {
-                                clearInterval(timer);
-                                resolve();
-                            }
-                        }, 100);
-                    });
-                });
-                await page.waitForNetworkIdle({ idleTime: 1000, timeout: 8000 }).catch(() => {});
+                blockedUrls.add(teamConfig.url);
+                blockedMonths++;
+                if (blockedMonths >= 2) {
+                    console.log("⛔ 2 équipes de suite refusées : arrêt du football (les matchs actuels des équipes restantes sont conservés).");
+                    teams.slice(teamIdx + 1).forEach(t => blockedUrls.add(t.url));
+                    break;
+                }
+                continue;   // on ne mélange pas des données partielles aux anciennes
             }
+            blockedMonths = 0;
 
             // 4. Filtrage : matchs à domicile de l'équipe, entre aujourd'hui et +2 mois
             let debugReasons = [];
@@ -429,8 +443,45 @@ async function scrapeFootball(page) {
         } finally {
             page.off('response', onResponse);
         }
+        await new Promise(r => setTimeout(r, 1000));   // pause entre deux équipes
     }
     return Array.from(futureMatchesMap.values());
+}
+
+// --- BASKET : lecture des données JSON de competitions.ffbb.com (plus aucun sélecteur CSS) ---
+// La page est générée par Next.js : la liste des matchs de l'équipe est dans les données embarquées dans le HTML (self.__next_f.push).
+
+// "…/equipes/200000005334729" -> "200000005334729"
+function ffbbTeamIdFromUrl(url) {
+    const m = url.match(/\/equipes\/(\d+)/);
+    return m ? m[1] : null;
+}
+
+// Extrait le tableau "data":[{ "id":…, "date_rencontre":…, … }] du texte des données embarquées.
+function extractFFBBMatches(flight) {
+    const idx = flight.indexOf('"date_rencontre"');
+    if (idx < 0) return [];
+    const start = flight.lastIndexOf('"data":[', idx);
+    if (start < 0) return [];
+    const open = flight.indexOf('[', start);
+    let depth = 0, inStr = false, esc = false, end = -1;
+    for (let j = open; j < flight.length; j++) {
+        const c = flight[j];
+        if (inStr) {
+            if (esc) esc = false;
+            else if (c === '\\') esc = true;
+            else if (c === '"') inStr = false;
+            continue;
+        }
+        if (c === '"') inStr = true;
+        else if (c === '[') depth++;
+        else if (c === ']') { depth--; if (depth === 0) { end = j; break; } }
+    }
+    if (end < 0) return [];
+    try {
+        const arr = JSON.parse(flight.slice(open, end + 1));
+        return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
 }
 
 async function scrapeBasketball(page) {
@@ -439,71 +490,90 @@ async function scrapeBasketball(page) {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
     const limitDate = new Date();
-    limitDate.setMonth(now.getMonth() + 2); 
+    limitDate.setMonth(now.getMonth() + 2);
 
-    for (let teamConfig of BASKET_URLS) {
+    const teams = process.env.SCRAPE_LIMIT ? BASKET_URLS.slice(0, Number(process.env.SCRAPE_LIMIT)) : BASKET_URLS;
+    let blocked = 0;   // refus 403 consécutifs
+
+    for (const [teamIdx, teamConfig] of teams.entries()) {
+        const teamId = ffbbTeamIdFromUrl(teamConfig.url);
         try {
-            await page.goto(teamConfig.url, { waitUntil: 'networkidle2', timeout: 30000 });
-            await page.waitForSelector('h1.font-AgencyFBBlackComp');
+            const resp = await page.goto(teamConfig.url, { waitUntil: 'networkidle2', timeout: 30000 });
+            if (resp && resp.status() === 403) {
+                blocked++;
+                blockedUrls.add(teamConfig.url);
+                console.log(`⛔ ${teamConfig.name} : accès refusé (403), équipe ignorée.`);
+                if (blocked >= 3) {
+                    console.log("⛔ 3 refus de suite : arrêt du basket (les matchs actuels des équipes restantes sont conservés).");
+                    teams.slice(teamIdx + 1).forEach(t => blockedUrls.add(t.url));
+                    break;
+                }
+                continue;
+            }
+            blocked = 0;
+            // Une page sans calendrier (équipe sans match publié) n'est pas une erreur : on continue et le rapport l'indiquera
+            await page.waitForFunction(() => document.documentElement.innerHTML.includes('date_rencontre'), { timeout: 8000, polling: 500 }).catch(() => {});
 
-            const pageData = await page.evaluate(() => {
-                const mainClubName = document.querySelector('h1.font-AgencyFBBlackComp')?.innerText.trim() || "CLUB";
-                const compLabel = Array.from(document.querySelectorAll('span.text-\\[\\#8a8ea1\\]'))
-                    .map(s => s.innerText).find(t => t.includes('|'))?.replace(/[|\s\u00A0]/g, '') || "N/A";
-
-                const results = [];
-                const rows = document.querySelectorAll('div.bg-white.h-\\[115px\\], div.bg-white.lg\\:h-\\[65px\\]');
-                rows.forEach(row => {
-                    // On ne récupère déjà que les matchs à domicile via le DOM
-                    if (row.querySelector('.w-\\[50px\\]:not(.font-AgencyFBBlackComp)')?.innerText.trim() === "Domicile") {
-                        results.push({
-                            dateRaw: row.querySelector('.w-\\[100px\\].whitespace-nowrap')?.innerText.trim(),
-                            home: mainClubName,
-                            away: row.querySelector('.line-clamp-2')?.innerText.trim(),
-                            competition: compLabel,
-                            round: row.querySelector('.uppercase.w-\\[20px\\]')?.innerText.trim() || "N/A"
-                        });
+            // Les données sont dans les balises <script> : self.__next_f.push([1,"…"]). Next.js vide ensuite self.__next_f, on lit donc le texte des scripts.
+            const flight = await page.evaluate(() => {
+                const re = /self\.__next_f\.push\(\[1,\s*("(?:[^"\\]|\\.)*")\s*\]\)/g;
+                let out = '';
+                for (const sc of document.scripts) {
+                    const t = sc.textContent || '';
+                    if (!t.includes('self.__next_f.push([1')) continue;
+                    let m;
+                    while ((m = re.exec(t)) !== null) {
+                        try { out += JSON.parse(m[1]); } catch (e) { /* morceau illisible : ignoré */ }
                     }
-                });
-                return { club: mainClubName, matches: results };
+                }
+                return out;
             });
+            const rows = extractFFBBMatches(flight);
+            // Seule la 1re ligne contient l'objet compétition complet, les suivantes y renvoient par référence ("$62:…") :
+            // toutes les lignes d'une page d'équipe appartiennent à la même compétition.
+            const compCode = (rows.map(r => r.competitionId).find(c => c && typeof c === 'object' && c.code) || {}).code || "N/A";
+            const compLabel = compCode.replace(/\s+/g, '');   // même format qu'avant : "BETCLIC E" -> "BETCLICE"
 
             let debugReasons = [];
             let filtered = [];
 
-            pageData.matches.forEach((m, index) => {
-                const matchDate = parseFFBBDate(m.dateRaw);
-                const isWithinRange = matchDate && matchDate >= now && matchDate <= limitDate;
+            rows.forEach((m) => {
+                const home = m.idEngagementEquipe1 && m.idEngagementEquipe1.nom;
+                // Pas d'adversaire dans les données = journée d'exempt (l'application filtre ces lignes)
+                const away = ((m.idEngagementEquipe2 && m.idEngagementEquipe2.nom) || m.nomEquipe2 || "EXEMPT").trim();
+                const isHome = !!(m.idEngagementEquipe1 && m.idEngagementEquipe1.id === teamId);
+                const matchDate = m.date_rencontre ? new Date(m.date_rencontre + 'Z') : null;   // heure UTC, sans suffixe dans les données
+                const validDate = matchDate && !isNaN(matchDate.getTime());
+                const isWithinRange = validDate && matchDate >= now && matchDate <= limitDate;
 
-                if (isWithinRange) {
+                if (isHome && isWithinRange) {
+                    const comp = compLabel;
                     filtered.push({
                         sport: "basketball",
                         sourceUrl: teamConfig.url,
                         isoDate: matchDate.toISOString(),
-                        date: matchDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+                        date: matchDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }),
                         home: teamConfig.name,
-                        away: m.away,
-                        competition: m.competition,
-                        round: m.round,
+                        away: away,
+                        competition: comp,
+                        round: m.numeroJournee ? `J${m.numeroJournee}` : "N/A",
                         location: "N/A",
                         timestamp: matchDate.getTime()
                     });
                 } else {
-                    // Collecte des raisons du rejet pour ce match
                     let reasons = [];
-                    if (!matchDate) reasons.push(`Date invalide ("${m.dateRaw}")`);
+                    if (!isHome) reasons.push(`Pas à domicile (${home} vs ${away}, équipe visée : ${teamId})`);
+                    if (!validDate) reasons.push(`Date invalide ("${m.date_rencontre}")`);
                     else if (!isWithinRange) reasons.push(`Date hors limite (${matchDate.toLocaleDateString()} n'est pas entre aujourd'hui et +2 mois)`);
-                    
-                    debugReasons.push(`Match #${index + 1} (${m.home} vs ${m.away}) -> REJETÉ : ${reasons.join(' | ')}`);
+                    debugReasons.push(`Match ${m.id} (${home} vs ${away}) -> REJETÉ : ${reasons.join(' | ')}`);
                 }
             });
 
-            // Affichage classique ou affichage DEBUG si 0 match
             if (filtered.length === 0) {
                 console.log(`❌ ${teamConfig.name} : 0 match trouvé !`);
-                console.log(`   🔍 --- RAPPORT DE DÉBUG (${pageData.matches.length} matchs analysés sur la page) ---`);
-                if (pageData.matches.length === 0) {
-                    console.log(`   👉 Aucun match à domicile trouvé dans le DOM.`);
+                console.log(`   🔍 --- RAPPORT DE DÉBUG (${rows.length} matchs lus dans les données JSON) ---`);
+                if (rows.length === 0) {
+                    console.log(`   👉 Aucun match dans les données de la page (page bloquée ou structure modifiée).`);
                 } else {
                     debugReasons.forEach(reason => console.log(`   👉 ${reason}`));
                 }
@@ -792,8 +862,21 @@ async function run() {
     const uefaMatches = await scrapeUEFA(page);
     const handballMatches = await scrapeHandball(page);
 
+    // Équipes dont la page a été refusée (403) : on garde leurs matchs à venir du fichier actuel
+    const kept = [];
+    if (blockedUrls.size > 0 && fs.existsSync(OUTPUT_FILE)) {
+        try {
+            const previous = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            previous.forEach(m => {
+                if (blockedUrls.has(m.sourceUrl) && new Date(m.isoDate) >= today) kept.push({ ...m, timestamp: Date.parse(m.isoDate) });
+            });
+            console.log(`\n⛔ ${blockedUrls.size} page(s) refusée(s) : ${kept.length} match(s) conservé(s) depuis le fichier actuel.`);
+        } catch (e) { /* fichier actuel illisible : rien à conserver */ }
+    }
+
     // Fusion et tri par date
-    const allMatches = [...footballMatches, ...basketMatches,  ...handballMatches, ...ehfMatches, ...uefaMatches]
+    const allMatches = [...footballMatches, ...basketMatches,  ...handballMatches, ...ehfMatches, ...uefaMatches, ...kept]
         .sort((a, b) => a.timestamp - b.timestamp)
         .map(({ timestamp, ...rest }) => rest);
 
@@ -824,7 +907,7 @@ async function run() {
     await browser.close();
 }
 
-module.exports = { scrapeFootball };
+module.exports = { scrapeFootball, scrapeBasketball, extractFFBBMatches };
 
 if (require.main === module) {
     run().catch(err => { console.error(err); process.exit(1); });
