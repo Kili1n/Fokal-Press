@@ -18,8 +18,14 @@ function applyFilters() {
     });
 
     if (currentFilters.search) {
-        const term = currentFilters.search.toLowerCase();
-        filtered = filtered.filter(m => m.home.name.toLowerCase().includes(term) || m.away.name.toLowerCase().includes(term));
+        const terms = parseSearchTerms(currentFilters.search);
+        if (terms.length > 0) {
+            filtered = filtered.filter(m => {
+                const home = m.home.name.toLowerCase();
+                const away = m.away.name.toLowerCase();
+                return terms.some(t => home.includes(t) || away.includes(t));
+            });
+        }
     }
 
     if (currentFilters.sport !== "all") {
@@ -174,8 +180,8 @@ function updateUrlFromFilters() {
     if (currentFilters.week) url.searchParams.set('week', currentFilters.week);
     else url.searchParams.delete('week');
 
-    if (currentFilters.search) url.searchParams.set('search', currentFilters.search);
-    else url.searchParams.delete('search');
+    url.searchParams.delete('search');
+    parseSearchTerms(currentFilters.search).forEach(t => url.searchParams.append('search', t));
 
     if (currentFilters.sortBy !== "date") url.searchParams.set('sortBy', currentFilters.sortBy);
     else url.searchParams.delete('sortBy');
@@ -202,7 +208,10 @@ function loadFiltersFromUrl() {
     if (params.has('sport')) currentFilters.sport = params.get('sport');
     if (params.has('comp')) currentFilters.comp = params.get('comp');
     if (params.has('week')) currentFilters.week = params.get('week');
-    if (params.has('search')) currentFilters.search = params.get('search');
+    if (params.has('search')) {
+        // ?search=compiegne&search=amiens  (ou ?search=compiegne,amiens)
+        currentFilters.search = params.getAll('search').flatMap(v => v.split(/[,;]/)).map(t => t.trim()).filter(Boolean).join(', ');
+    }
     if (params.has('sortBy')) currentFilters.sortBy = params.get('sortBy');
     if (params.has('maxDist')) currentFilters.maxDist = parseInt(params.get('maxDist')) || 300;
     if (params.has('accredOnly')) {
@@ -257,6 +266,8 @@ function renderSavedFilters() {
         if (!item || !item.filters) return; 
 
         let summary = [];
+        const savedTerms = parseSearchTerms(item.filters.search);
+        if (savedTerms.length) summary.push(savedTerms.join(' + '));
         if (item.filters.sport !== 'all') summary.push(item.filters.sport);
         if (item.filters.comp !== 'all') summary.push(item.filters.comp);
         if (item.filters.maxDist < 300) summary.push(`-${item.filters.maxDist}km`);
@@ -387,7 +398,7 @@ window.shareSavedFilter = function(id, btnElement) {
     if (f.sport !== "all") url.searchParams.set('sport', f.sport);
     if (f.comp !== "all") url.searchParams.set('comp', f.comp);
     if (f.week) url.searchParams.set('week', f.week);
-    if (f.search) url.searchParams.set('search', f.search);
+    parseSearchTerms(f.search).forEach(t => url.searchParams.append('search', t));
     if (f.sortBy !== "date") url.searchParams.set('sortBy', f.sortBy);
     if (f.maxDist !== 300) url.searchParams.set('maxDist', f.maxDist);
     if (f.accredOnly) url.searchParams.set('accredOnly', 'true');
@@ -417,7 +428,7 @@ function initSearchAutocomplete() {
     // Fonction d'affichage des résultats
     const showResults = (val) => {
         resultsContainer.innerHTML = '';
-        const filterVal = val.toLowerCase();
+        const filterVal = lastSearchTerm(val).toLowerCase();
 
         // Filtrer les équipes qui contiennent la recherche
         const matches = searchTeamsList.filter(team => 
@@ -425,7 +436,7 @@ function initSearchAutocomplete() {
         );
 
         // Si aucun résultat ou champ vide
-        if (matches.length === 0 || val.length < 1) {
+        if (matches.length === 0 || filterVal.length < 1) {
             resultsContainer.classList.add('hidden');
             return;
         }
@@ -445,8 +456,10 @@ function initSearchAutocomplete() {
 
             // Au clic sur une suggestion
             div.addEventListener('click', () => {
-                input.value = teamName;      // 1. Remplir l'input
-                currentFilters.search = teamName; // 2. Mettre à jour le filtre
+                // 1-2. Remplace le dernier terme saisi (les clubs déjà choisis sont conservés)
+                const previous = input.value.split(/[,;]/).slice(0, -1).map(t => t.trim()).filter(Boolean);
+                input.value = [...previous, teamName].join(', ');
+                currentFilters.search = input.value;
                 applyFilters();              // 3. Mettre à jour la grille
                 resultsContainer.classList.add('hidden'); // 4. Cacher la liste
             });

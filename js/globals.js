@@ -21,6 +21,16 @@ let advancedFilters = null;
 let advFiltersBtn = null;
 let mainHeader = null;
 
+// Recherche multi-clubs : « compiegne, amiens » = compiegne OU amiens. L'état reste une simple chaîne
+// (compatible avec les recherches déjà enregistrées) ; l'URL porte un paramètre search par club.
+function parseSearchTerms(value) {
+    return String(value || '').split(/[,;]/).map(t => t.trim().toLowerCase()).filter(Boolean);
+}
+function lastSearchTerm(value) {
+    const parts = String(value || '').split(/[,;]/);
+    return parts[parts.length - 1].trim();
+}
+
 const travelCache = new Map();
 const logoCache   = new Map();
 const usersCache  = new Map();

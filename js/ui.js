@@ -73,7 +73,7 @@ function renderMatches(data) {
     // Dans app.js, à l'intérieur de renderMatches(data)
 
     if (data.length === 0) {
-        const currentSearch = document.getElementById('searchInput').value.trim();
+        const currentSearch = lastSearchTerm(document.getElementById('searchInput').value);
         const truncatedSearch = currentSearch.length > 15 ? currentSearch.substring(0, 15) + '...' : currentSearch;
         const btnLabel = currentSearch ? `Ajouter "${truncatedSearch}"` : "Suggérer une équipe";
 
@@ -641,7 +641,7 @@ function openSuggestionModal() {
 
     // 1. Pré-remplir avec la recherche actuelle
     if (searchInput && searchInput.value.trim() !== "") {
-        nameInput.value = searchInput.value.trim();
+        nameInput.value = lastSearchTerm(searchInput.value);
     } else {
         nameInput.value = "";
     }
