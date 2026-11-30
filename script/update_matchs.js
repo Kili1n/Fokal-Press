@@ -137,35 +137,6 @@ const normalize = (str) => {
         .trim();
 };
 
-function parseFFFDate(dateStr) {
-    if (!dateStr) return null;
-    const monthsMap = { 
-        'jan': 0, 'janv': 0,
-        'fév': 1, 'fev': 1, 'févr': 1,
-        'mar': 2, 'mars': 2,
-        'avr': 3, 'avril': 3,
-        'mai': 4,
-        'juin': 5, 'jun': 5,
-        'jui': 6, 'juil': 6, 'juillet': 6,
-        'aoû': 7, 'aou': 7, 'août': 7,
-        'sep': 8, 'sept': 8,
-        'oct': 9,
-        'nov': 10,
-        'déc': 11, 'dec': 11
-    };
-    const parts = dateStr.toLowerCase().split(' ');
-    if (parts.length < 4) return null;
-    const day = parseInt(parts[1]);
-    const monthStr = parts[2].replace('.', '').trim();
-    const month = monthsMap[monthStr];
-    
-    if (month === undefined) return null; // Sécurité si le mois n'est pas reconnu
-    
-    const year = parseInt(parts[3]);
-    const time = parts[5] ? parts[5].split('h') : [0, 0];
-    return new Date(year, month, day, parseInt(time[0] || 0), parseInt(time[1] || 0));
-}
-
 function parseFFBBDate(dateStr) {
     if (!dateStr) return null;
     const monthsMap = { 'janv.': 0, 'févr.': 1, 'mars': 2, 'avr.': 3, 'mai': 4, 'juin': 5, 'juil.': 6, 'août': 7, 'sept.': 8, 'oct.': 9, 'nov.': 10, 'déc.': 11 };
@@ -294,6 +265,27 @@ async function scrapeLNB(page) {
     return [];
 }
 
+// --- FOOTBALL : lecture des données JSON de epreuves.fff.fr (plus aucun sélecteur CSS) ---
+// Les matchs d'une page viennent de deux endroits : l'état JSON embarqué dans la page (<script id="ng-state">)
+// et les réponses /api/data/matches chargées par la page quand on défile jusqu'aux mois suivants.
+
+// "…/equipe/2026_22206_SEM_1/saison" -> "2026_22206_SEM_1"
+function fffTeamIdFromUrl(url) {
+    const m = url.match(/\/equipe\/([^/]+)\//);
+    return m ? m[1] : null;
+}
+
+function collectFFFMatches(payload, into) {
+    if (!payload || typeof payload !== 'object') return;
+    const add = (item) => {
+        const d = item && item.donneesFormatees;
+        if (d && d.recevant && d.visiteur && d.date && item.id) into.set(String(item.id), d);
+    };
+    if (Array.isArray(payload['hydra:member'])) payload['hydra:member'].forEach(add);
+    add(payload.prochainMatch);
+    add(payload.dernierMatch);
+}
+
 async function scrapeFootball(page) {
     console.log("\n⚽ DEBUT SCRAPING FOOTBALL");
     let futureMatchesMap = new Map();
@@ -303,11 +295,25 @@ async function scrapeFootball(page) {
     const limitDate = new Date();
     limitDate.setMonth(now.getMonth() + 2); // Filtre à 2 mois
 
-    for (let teamConfig of FOOTBALL_URLS) {
+    const teams = process.env.SCRAPE_LIMIT ? FOOTBALL_URLS.slice(0, Number(process.env.SCRAPE_LIMIT)) : FOOTBALL_URLS;
+
+    for (let teamConfig of teams) {
+        const idEquipe = fffTeamIdFromUrl(teamConfig.url);
+        const found = new Map();   // id du match -> données JSON du match
+
+        // Réponses JSON chargées par la page (mois suivants, au défilement)
+        const onResponse = async (res) => {
+            try {
+                if (!res.url().includes('/api/data/matches?') || !res.ok()) return;
+                collectFFFMatches(await res.json(), found);
+            } catch (e) { /* réponse illisible : ignorée */ }
+        };
+        page.on('response', onResponse);
+
         try {
             await page.evaluate(() => document.body.innerHTML = '').catch(() => {});
             await page.goto(teamConfig.url, { waitUntil: 'networkidle2', timeout: 45000 });
-            await page.waitForSelector('app-match-score', { timeout: 10000 });
+            await page.waitForSelector('script#ng-state', { timeout: 10000 });
 
             // 1. Gestion des cookies
             try {
@@ -315,7 +321,18 @@ async function scrapeFootball(page) {
                 await page.click('#didomi-notice-agree-button');
             } catch (e) {}
 
-            // 2. Défilement automatique pour charger la liste complète (Saison)
+            // 2. Matchs déjà présents dans l'état JSON de la page
+            const state = await page.evaluate(() => {
+                const el = document.getElementById('ng-state');
+                return el ? el.textContent : null;
+            });
+            if (state) {
+                try {
+                    Object.values(JSON.parse(state)).forEach(v => collectFFFMatches(v && v.body, found));
+                } catch (e) { console.error(`   ⚠️ État JSON illisible pour ${teamConfig.name} :`, e.message); }
+            }
+
+            // 3. Défilement : la page charge les mois suivants, dont les réponses JSON sont captées ci-dessus
             await page.evaluate(async () => {
                 await new Promise((resolve) => {
                     let totalHeight = 0;
@@ -324,105 +341,57 @@ async function scrapeFootball(page) {
                         let scrollHeight = document.body.scrollHeight;
                         window.scrollBy(0, distance);
                         totalHeight += distance;
-                        if(totalHeight >= scrollHeight) {
+                        if (totalHeight >= scrollHeight) {
                             clearInterval(timer);
                             resolve();
                         }
                     }, 100);
                 });
             });
-            await new Promise(r => setTimeout(r, 1000));
+            await page.waitForNetworkIdle({ idleTime: 1000, timeout: 8000 }).catch(() => {});
 
-            // 3. Identification automatique du club
-           // 3. Identification automatique infaillible du club (par fréquence)
-            let targetTeam = await page.evaluate(() => {
-                const blocks = Array.from(document.querySelectorAll('app-match-score'));
-                if (blocks.length === 0) return null;
-                
-                const counts = {};
-                blocks.forEach(b => {
-                    const home = b.querySelector('.recevant .equipe-name')?.innerText.trim();
-                    const away = b.querySelector('.visiteur .equipe-name')?.innerText.trim();
-                    if (home) counts[home] = (counts[home] || 0) + 1;
-                    if (away) counts[away] = (counts[away] || 0) + 1;
-                });
-
-                // Retourne l'équipe qui apparaît le plus souvent sur la page
-                return Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b, null);
-            });
-
-            if (!targetTeam) {
-                targetTeam = teamConfig.name; 
-            }
-
-            const targetNorm = normalize(targetTeam);
-
-            // 4. Extraction et filtrage silencieux
-            const data = await page.evaluate(() => {
-                return Array.from(document.querySelectorAll('app-match-score')).map(block => {
-                    const compLink = block.querySelector('.match-score-competition a');
-                    const scoreLink = block.querySelector('a.score')?.getAttribute('href') || "";
-                    
-                    // On extrait les valeurs AVANT de créer le fallbackId
-                    const dateRaw = block.querySelector('.schedule-match')?.innerText.trim() || "";
-                    const home = block.querySelector('.recevant .equipe-name')?.innerText.trim() || "N/A";
-                    const away = block.querySelector('.visiteur .equipe-name')?.innerText.trim() || "N/A";
-                    
-                    // Maintenant dateRaw, home et away existent bien
-                    const fallbackId = `${dateRaw}-${home}-${away}`.replace(/\s+/g, '');
-                    
-                    return {
-                        dateRaw: dateRaw,
-                        home: home,
-                        away: away,
-                        competition: compLink?.childNodes[0]?.textContent.trim() || "Football",
-                        round: compLink?.querySelector('.text-xs')?.innerText.trim() || "N/A",
-                        id: scoreLink ? scoreLink.split('/').pop() : fallbackId
-                    };
-                });
-            });
-
+            // 4. Filtrage : matchs à domicile de l'équipe, entre aujourd'hui et +2 mois
             let debugReasons = [];
             let filteredCount = 0;
 
-            data.forEach((m, index) => {
-                const matchDate = parseFFFDate(m.dateRaw);
-                const homeNorm = normalize(m.home);
-                const isHome = homeNorm === targetNorm;
-                const isWithinRange = matchDate && matchDate >= now && matchDate <= limitDate;
+            for (const [id, d] of found) {
+                const matchDate = new Date(d.date);                       // ISO avec fuseau : "2026-12-05T16:30:00+01:00"
+                const validDate = !isNaN(matchDate.getTime());
+                const isHome = !!(d.recevant.equipe && d.recevant.equipe.id === idEquipe);
+                const isWithinRange = validDate && matchDate >= now && matchDate <= limitDate;
+                const cp = (d.competition && d.competition.donneesFormatees) || {};
+                const homeName = d.recevant.club && d.recevant.club.nom;
+                const awayName = (d.visiteur.club && d.visiteur.club.nom) || "N/A";
 
-                if (isHome && isWithinRange && !futureMatchesMap.has(m.id)) {
-                    futureMatchesMap.set(m.id, {
+                if (isHome && isWithinRange && !futureMatchesMap.has(id)) {
+                    futureMatchesMap.set(id, {
                         sport: "football",
                         sourceUrl: teamConfig.url,
                         isoDate: matchDate.toISOString(),
-                        date: matchDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+                        date: matchDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }),
                         home: teamConfig.name,
-                        away: m.away,
-                        competition: m.competition,
-                        round: m.round,
+                        away: awayName,
+                        competition: cp.nom ? (cp.lcLib ? `${cp.nom} - ${cp.lcLib}` : cp.nom) : "Football",
+                        round: (d.journee && (d.journee.tourNom || (d.journee.pjNo && `Journée ${d.journee.pjNo}`))) || "N/A",
                         location: "N/A",
                         timestamp: matchDate.getTime()
                     });
                     filteredCount++;
                 } else {
-                    // Collecte des raisons du rejet pour ce match
                     let reasons = [];
-                    if (!isHome) reasons.push(`Pas à domicile (Lu: "${m.home}" [norm: ${homeNorm}] ≠ Cible: "${targetTeam}" [norm: ${targetNorm}])`);
-                    if (!matchDate) reasons.push(`Date invalide ("${m.dateRaw}")`);
+                    if (!isHome) reasons.push(`Pas à domicile (${homeName} vs ${awayName}, équipe visée : ${idEquipe})`);
+                    if (!validDate) reasons.push(`Date invalide ("${d.date}")`);
                     else if (!isWithinRange) reasons.push(`Date hors limite (${matchDate.toLocaleDateString()} n'est pas entre aujourd'hui et +2 mois)`);
-                    if (futureMatchesMap.has(m.id)) reasons.push(`Doublon (ID déjà présent)`);
-                    
-                    debugReasons.push(`Match #${index + 1} (${m.home} vs ${m.away}) -> REJETÉ : ${reasons.join(' | ')}`);
+                    debugReasons.push(`Match ${id} (${homeName} vs ${awayName}) -> REJETÉ : ${reasons.join(' | ')}`);
                 }
-            });
+            }
 
-            // 6. Affichage classique ou affichage DEBUG si 0 match
+            // 5. Affichage classique ou affichage DEBUG si 0 match
             if (filteredCount === 0) {
                 console.log(`❌ ${teamConfig.name} : 0 match trouvé !`);
-                console.log(`   🔍 --- RAPPORT DE DÉBUG (${data.length} matchs analysés sur la page) ---`);
-                if (data.length === 0) {
-                    console.log(`   👉 Aucun bloc 'app-match-score' trouvé dans le DOM.`);
+                console.log(`   🔍 --- RAPPORT DE DÉBUG (${found.size} matchs lus dans les données JSON) ---`);
+                if (found.size === 0) {
+                    console.log(`   👉 Aucun match dans l'état JSON ni dans les réponses /api/data/matches (page bloquée ou structure modifiée).`);
                 } else {
                     debugReasons.forEach(reason => console.log(`   👉 ${reason}`));
                 }
@@ -433,6 +402,8 @@ async function scrapeFootball(page) {
 
         } catch (error) {
             console.error(`❌ Erreur Football sur ${teamConfig.url} :`, error.message);
+        } finally {
+            page.off('response', onResponse);
         }
     }
     return Array.from(futureMatchesMap.values());
@@ -829,4 +800,8 @@ async function run() {
     await browser.close();
 }
 
-run().catch(err => { console.error(err); process.exit(1); });
+module.exports = { scrapeFootball };
+
+if (require.main === module) {
+    run().catch(err => { console.error(err); process.exit(1); });
+}
