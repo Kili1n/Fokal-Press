@@ -97,25 +97,34 @@ const HANDBALL_URLS = [
     { name: "PARIS SAINT-GERMAIN HANDBALL", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/daikin-starligue-2026-27-32372/equipe-2119699/' },
     { name: "PARIS SAINT-GERMAIN HANDBALL", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121445/' },
     { name: "C'CHARTRES METROPOLE HANDBALL", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/daikin-starligue-2026-27-32372/equipe-2119693/' },
-    { name: "C'CHARTRES METROPOLE HANDBALL", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-nationale-masculine-2026-2027-30617/equipe-2116834/' },
     { name: "SARAN LOIRET", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/daikin-starligue-2026-27-32372/equipe-2119701/' },
     { name: "SARAN LOIRET", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121439/' },
-    { name: "SARAN LOIRET", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-nationale-masculine-2026-2027-30617/equipe-2116820/' },
     { name: "TREMBLAY-EN-FRANCE", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/daikin-starligue-2026-27-32372/equipe-2119704/' },
     { name: "TREMBLAY-EN-FRANCE", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121447/' },
     { name: "ELITE VAL D'OISE", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/proligue-2026-27-32243/equipe-2118167/' },
-    { name: "ELITE VAL D'OISE", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-nationale-masculine-2026-2027-30617/equipe-2116833/' },
     { name: "US CRETEIL", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/proligue-2026-27-32243/equipe-2118164/' },
-    { name: "US CRETEIL", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-nationale-masculine-2026-2027-30617/equipe-2116841/' },
     { name: "US IVRY", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/proligue-2026-27-32243/equipe-2118170/' },
-    { name: "US IVRY", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-nationale-masculine-2026-2027-30617/equipe-2116831/' },
     { name: "PONTAULT-COMBAULT", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/proligue-2026-27-32243/equipe-2118173/' },
-    { name: "PONTAULT-COMBAULT", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-nationale-masculine-2026-2027-30617/equipe-2116837/' },
     { name: "MASSY ESSONNE", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/proligue-2026-27-32243/equipe-2118171/' },
-    { name: "MASSY ESSONNE", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-nationale-masculine-2026-2027-30617/equipe-2116839/' },
     { name: "SAINT CYR", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121438/' },
     { name: "AC BOULOGNE-BILLANCOURT", url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121446/' }
 ];
+
+// Coupe de France masculine : une seule page "compétition" (la phase en cours, avec tous ses matchs).
+// On y garde les matchs à domicile des clubs suivis ; "keys" = fragments du nom affiché par la FFHB (sans accents ni espaces).
+const HANDBALL_CUP = {
+    url: 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/coupe-de-france/coupe-de-france-caisse-d-epargne-nationale-masculine-2026-2027-30617/',
+    clubs: [
+        { name: "C'CHARTRES METROPOLE HANDBALL", keys: ["CHARTRESMETROPOLE"] },
+        { name: "PARIS SAINT-GERMAIN HANDBALL", keys: ["PARISSAINTGERMAIN"] },
+        { name: "SARAN LOIRET", keys: ["SARAN"] },
+        { name: "ELITE VAL D'OISE", keys: ["VALDOISE"] },
+        { name: "US CRETEIL", keys: ["CRETEIL"] },
+        { name: "US IVRY", keys: ["IVRY"] },
+        { name: "PONTAULT-COMBAULT", keys: ["PONTAULT"] },
+        { name: "MASSY ESSONNE", keys: ["MASSY"] }
+    ]
+};
 
 const EHF_URLS = [
     { name: "PARIS SAINT-GERMAIN", url: 'https://ehfcl.eurohandball.com/men/2026-27/clubs/details/hputODilVqNbBbAttPlUww/ParisSaintGermain/' }
@@ -241,34 +250,6 @@ function parseUEFADate(dateStr, timeStr) {
 
 // --- SCRAPERS ---
 
-async function scrapeLNB(page) {
-    console.log("\n🏀 DEBUT SCRAPING LNB - MODE DEBUG AFFICHAGE DIRECT");
-    const LNB_URL = 'https://lnb.fr/fr/calendar/betclicelite?did=1&abbrev=PROA&yid=2026&cid=317';
-
-    try {
-        // Navigation vers la page
-        await page.goto(LNB_URL, { waitUntil: 'networkidle2', timeout: 45000 });
-        
-        // Récupération immédiate du contenu HTML du body (sans timer)
-        const bodyHTML = await page.evaluate(() => document.body.innerHTML);
-        
-        console.log("\n--- CONTENU HTML SCRAPÉ (APERÇU) ---");
-        // On affiche les 3000 premiers caractères pour voir l'entête et le début du body
-        // (Vous pouvez enlever le .substring() si vous voulez inonder votre console avec tout le code)
-        console.log(bodyHTML.substring(0, 3000));
-        console.log("\n------------------------------------");
-
-        // Petit test rapide pour voir si des balises section existent
-        const matchCount = await page.evaluate(() => document.querySelectorAll('section').length);
-        console.log(`\nNombre de balises <section> trouvées dans le DOM : ${matchCount}`);
-
-    } catch (error) {
-        console.error(`❌ Erreur Scraping LNB :`, error.message);
-    }
-    
-    return [];
-}
-
 // --- FOOTBALL : lecture des données JSON de epreuves.fff.fr (plus aucun sélecteur CSS) ---
 // Les matchs d'une page viennent de deux endroits : l'état JSON embarqué dans la page (<script id="ng-state">)
 // et les réponses /api/data/matches chargées par la page quand on défile jusqu'aux mois suivants.
@@ -303,6 +284,7 @@ async function scrapeFootball(page) {
 
     let blocked = 0;          // pages refusées (403) consécutives
     let blockedMonths = 0;    // équipes consécutives dont les appels par mois ont été refusés
+    let monthApiBlocked = false;   // une fois les appels par mois refusés, on n'insiste plus : on lit seulement les données déjà dans chaque page
     for (const [teamIdx, teamConfig] of teams.entries()) {
         const idEquipe = fffTeamIdFromUrl(teamConfig.url);
         const found = new Map();   // id du match -> données JSON du match
@@ -351,42 +333,43 @@ async function scrapeFootball(page) {
             }
 
             // 3. Mois suivants : un appel par mois, fait depuis la page avec la même requête que celle du site
-            //    (forme exacte : mois entier, 20 par page). Le serveur refuse les variantes de cette forme.
+            //    (forme exacte : mois entier, 20 par page). Si le serveur les refuse (403), on se limite aux données
+            //    déjà présentes dans la page ; les matchs plus lointains déjà connus sont conservés (voir run()).
             const pad = (n) => String(n).padStart(2, '0');
             let monthsFailed = false;
-            for (let d = new Date(now.getFullYear(), now.getMonth(), 1); d <= limitDate; d.setMonth(d.getMonth() + 1)) {
-                const y = d.getFullYear(), mo = d.getMonth() + 1;
-                const last = new Date(y, mo, 0).getDate();
-                const url = `/api/data/matches?idEquipe=${idEquipe}&dateDebut=${y}-${pad(mo)}-01T00:00:00%2B00:00&dateFin=${y}-${pad(mo)}-${pad(last)}T00:00:00%2B00:00&itemsPerPage=20&pagination=true`;
-                const res = await page.evaluate(async (u) => {
-                    try {
-                        const r = await fetch(u, { headers: { Accept: 'application/json' } });
-                        return { status: r.status, body: r.ok ? await r.json() : null };
-                    } catch (e) { return { status: 0, body: null }; }
-                }, url);
-                if (res.status === 200 && res.body) {
-                    collectFFFMatches(res.body, found);
-                    if (res.body['hydra:totalItems'] > 20) console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : ${res.body['hydra:totalItems']} matchs, seuls les 20 premiers sont lus.`);
+            if (!monthApiBlocked) {
+                for (let d = new Date(now.getFullYear(), now.getMonth(), 1); d <= limitDate; d.setMonth(d.getMonth() + 1)) {
+                    const y = d.getFullYear(), mo = d.getMonth() + 1;
+                    const last = new Date(y, mo, 0).getDate();
+                    const url = `/api/data/matches?idEquipe=${idEquipe}&dateDebut=${y}-${pad(mo)}-01T00:00:00%2B00:00&dateFin=${y}-${pad(mo)}-${pad(last)}T00:00:00%2B00:00&itemsPerPage=20&pagination=true`;
+                    const res = await page.evaluate(async (u) => {
+                        try {
+                            const r = await fetch(u, { headers: { Accept: 'application/json' } });
+                            return { status: r.status, body: r.ok ? await r.json() : null };
+                        } catch (e) { return { status: 0, body: null }; }
+                    }, url);
+                    if (res.status === 200 && res.body) {
+                        collectFFFMatches(res.body, found);
+                        if (res.body['hydra:totalItems'] > 20) console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : ${res.body['hydra:totalItems']} matchs, seuls les 20 premiers sont lus.`);
+                    } else {
+                        monthsFailed = true;   // refus ou erreur : aucun autre appel pour cette équipe
+                        console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : réponse ${res.status} (mois suivants non lus).`);
+                        break;
+                    }
+                    await new Promise(r => setTimeout(r, 400));
+                }
+                if (monthsFailed) {
+                    blockedMonths++;
+                    if (blockedMonths >= 2) {
+                        monthApiBlocked = true;
+                        console.log("⛔ Appels par mois refusés pour 2 équipes de suite : on ne les demande plus, lecture des données déjà présentes dans chaque page.");
+                    }
                 } else {
-                    // Refus ou erreur : on n'insiste pas (aucun autre appel pour cette équipe)
-                    monthsFailed = true;
-                    console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : réponse ${res.status}, équipe ignorée (ses matchs actuels sont conservés).`);
-                    break;
+                    blockedMonths = 0;
                 }
-                await new Promise(r => setTimeout(r, 400));
             }
-
-            if (monthsFailed) {
-                blockedUrls.add(teamConfig.url);
-                blockedMonths++;
-                if (blockedMonths >= 2) {
-                    console.log("⛔ 2 équipes de suite refusées : arrêt du football (les matchs actuels des équipes restantes sont conservés).");
-                    teams.slice(teamIdx + 1).forEach(t => blockedUrls.add(t.url));
-                    break;
-                }
-                continue;   // on ne mélange pas des données partielles aux anciennes
-            }
-            blockedMonths = 0;
+            // Données incomplètes (mois non lus) : les matchs déjà connus de cette équipe seront complétés depuis le fichier actuel
+            if (monthsFailed || monthApiBlocked) blockedUrls.add(teamConfig.url);
 
             // 4. Filtrage : matchs à domicile de l'équipe, entre aujourd'hui et +2 mois
             let debugReasons = [];
@@ -598,7 +581,8 @@ async function scrapeHandball(page) {
     const limitDate = new Date();
     limitDate.setMonth(now.getMonth() + 2);
 
-    for (let teamConfig of HANDBALL_URLS) {
+    const hbTeams = process.env.SCRAPE_LIMIT ? HANDBALL_URLS.slice(0, Number(process.env.SCRAPE_LIMIT)) : HANDBALL_URLS;
+    for (let teamConfig of hbTeams) {
         try {
             await page.goto(teamConfig.url, { waitUntil: 'networkidle2', timeout: 45000 });
             await page.waitForSelector('[class*="block_component__"]', { timeout: 15000 });
@@ -670,6 +654,52 @@ async function scrapeHandball(page) {
             console.error(`❌ Erreur FFHB sur ${teamConfig.url} :`, error.message);
         }
     }
+
+    // --- Coupe de France : page compétition (phase en cours) ---
+    try {
+        await page.goto(HANDBALL_CUP.url, { waitUntil: 'networkidle2', timeout: 45000 });
+        await page.waitForSelector('[class*="block_component__"]', { timeout: 15000 });
+        const cup = await page.evaluate(() => {
+            const title = document.querySelector('h1')?.innerText.trim() || "COUPE DE FRANCE";
+            const phaseBtn = Array.from(document.querySelectorAll('button, div')).find(e => /^S.lectionner une phase/i.test((e.innerText || '').trim()));
+            const phaseLabel = phaseBtn ? (phaseBtn.innerText.split('\n').map(t => t.trim()).filter(Boolean)[1] || '') : '';
+            const rows = Array.from(document.querySelectorAll('div[class*="block_component__"]')).map(block => ({
+                dateRaw: block.querySelector('[class*="block_date"]')?.innerText.trim() || "",
+                home: block.querySelector('div[class*="styles_left__"] [class*="styles_teamName__"]')?.innerText.trim() || "N/A",
+                away: block.querySelector('div[class*="styles_right__"] [class*="styles_teamName__"]')?.innerText.trim() || "N/A"
+            }));
+            return { title, phaseLabel, rows };
+        });
+        // "CDF NAT MAS (1/4)" -> "1/4 DE FINALE"
+        const frac = (cup.phaseLabel.match(/\((\d+\/\d+)\)/) || [])[1];
+        const round = frac ? `${frac} DE FINALE` : (cup.phaseLabel || "N/A");
+        let found = 0;
+        cup.rows.forEach(m => {
+            const matchDate = parseFFHBDate(m.dateRaw);
+            const homeNorm = normalize(m.home);
+            const club = HANDBALL_CUP.clubs.find(c => c.keys.some(k => homeNorm.includes(k)));
+            if (club && matchDate && matchDate >= now && matchDate <= limitDate) {
+                allHBMatches.push({
+                    sport: "handball",
+                    sourceUrl: HANDBALL_CUP.url,
+                    isoDate: matchDate.toISOString(),
+                    date: matchDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+                    home: club.name,
+                    away: m.away,
+                    competition: cup.title,
+                    round: round,
+                    location: "N/A",
+                    timestamp: matchDate.getTime()
+                });
+                found++;
+            }
+        });
+        console.log(`✅ Coupe de France (${cup.rows.length} matchs sur la page) : ${found} match(s) à domicile pour les clubs suivis.`);
+    } catch (error) {
+        console.error(`❌ Erreur FFHB (coupe de France) sur ${HANDBALL_CUP.url} :`, error.message);
+        blockedUrls.add(HANDBALL_CUP.url);   // on garde les matchs actuels de la coupe
+    }
+
     return allHBMatches;
 }
 
@@ -856,27 +886,32 @@ async function run() {
 
     // Exécution dans l'ordre demandé
     const footballMatches = await scrapeFootball(page);
-    const lnbMatches = await scrapeLNB(page)
     const basketMatches = await scrapeBasketball(page);
     const ehfMatches = await scrapeEHF(page);
     const uefaMatches = await scrapeUEFA(page);
     const handballMatches = await scrapeHandball(page);
 
-    // Équipes dont la page a été refusée (403) : on garde leurs matchs à venir du fichier actuel
+    // Équipes refusées (403) ou lues partiellement : on complète avec leurs matchs à venir du fichier actuel.
+    // Un match déjà relu (même adversaire, compétition et journée) remplace l'ancien : cela met à jour date et heure.
+    const fresh = [...footballMatches, ...basketMatches, ...handballMatches, ...ehfMatches, ...uefaMatches];
+    const keyOf = (m) => [m.sourceUrl, m.away, m.competition, m.round].join('|');
+    const freshKeys = new Set(fresh.map(keyOf));
     const kept = [];
     if (blockedUrls.size > 0 && fs.existsSync(OUTPUT_FILE)) {
         try {
             const previous = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
             const today = new Date(); today.setHours(0, 0, 0, 0);
             previous.forEach(m => {
-                if (blockedUrls.has(m.sourceUrl) && new Date(m.isoDate) >= today) kept.push({ ...m, timestamp: Date.parse(m.isoDate) });
+                if (blockedUrls.has(m.sourceUrl) && new Date(m.isoDate) >= today && !freshKeys.has(keyOf(m))) {
+                    kept.push({ ...m, timestamp: Date.parse(m.isoDate) });
+                }
             });
-            console.log(`\n⛔ ${blockedUrls.size} page(s) refusée(s) : ${kept.length} match(s) conservé(s) depuis le fichier actuel.`);
+            console.log(`\n⛔ ${blockedUrls.size} page(s) refusée(s) ou lue(s) partiellement : ${kept.length} match(s) conservé(s) depuis le fichier actuel.`);
         } catch (e) { /* fichier actuel illisible : rien à conserver */ }
     }
 
     // Fusion et tri par date
-    const allMatches = [...footballMatches, ...basketMatches,  ...handballMatches, ...ehfMatches, ...uefaMatches, ...kept]
+    const allMatches = [...fresh, ...kept]
         .sort((a, b) => a.timestamp - b.timestamp)
         .map(({ timestamp, ...rest }) => rest);
 
@@ -907,7 +942,7 @@ async function run() {
     await browser.close();
 }
 
-module.exports = { scrapeFootball, scrapeBasketball, extractFFBBMatches };
+module.exports = { scrapeFootball, scrapeBasketball, scrapeHandball, extractFFBBMatches };
 
 if (require.main === module) {
     run().catch(err => { console.error(err); process.exit(1); });
