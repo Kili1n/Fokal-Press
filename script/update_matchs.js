@@ -785,15 +785,15 @@ async function run() {
     await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
 
     // Exécution dans l'ordre demandé
+    const footballMatches = await scrapeFootball(page);
     const lnbMatches = await scrapeLNB(page)
     const basketMatches = await scrapeBasketball(page);
     const ehfMatches = await scrapeEHF(page);
-    const footballMatches = await scrapeFootball(page);
     const uefaMatches = await scrapeUEFA(page);
     const handballMatches = await scrapeHandball(page);
 
     // Fusion et tri par date
-    const allMatches = [ ...basketMatches, ...footballMatches, ...handballMatches, ...ehfMatches, ...uefaMatches]
+    const allMatches = [...footballMatches, ...basketMatches,  ...handballMatches, ...ehfMatches, ...uefaMatches]
         .sort((a, b) => a.timestamp - b.timestamp)
         .map(({ timestamp, ...rest }) => rest);
 
