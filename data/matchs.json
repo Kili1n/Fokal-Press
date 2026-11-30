@@ -529,22 +529,22 @@
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/537103-le-mans-fc/equipe/2026_18056_SEF_3/saison",
-        "isoDate": "2026-12-09T16:00:00.000Z",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/524861-fc-fleury-91/equipe/2026_9753_SEF_3/saison",
+        "isoDate": "2026-12-09T14:00:00.000Z",
         "date": "mercredi 9 décembre 2026",
-        "home": "LE MANS FC",
-        "away": "US SAINT MALO",
+        "home": "FC FLEURY 91",
+        "away": "AJ AUXERRE",
         "competition": "Coupe LFFP - J5 - Senior F",
         "round": "Journée 1",
         "location": "N/A"
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/524861-fc-fleury-91/equipe/2026_9753_SEF_3/saison",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/537103-le-mans-fc/equipe/2026_18056_SEF_3/saison",
         "isoDate": "2026-12-09T16:00:00.000Z",
         "date": "mercredi 9 décembre 2026",
-        "home": "FC FLEURY 91",
-        "away": "AJ AUXERRE",
+        "home": "LE MANS FC",
+        "away": "US SAINT MALO",
         "competition": "Coupe LFFP - J5 - Senior F",
         "round": "Journée 1",
         "location": "N/A"
@@ -561,17 +561,6 @@
         "location": "N/A"
     },
     {
-        "sport": "handball",
-        "sourceUrl": "https://ehfcl.eurohandball.com/men/2026-27/clubs/details/hputODilVqNbBbAttPlUww/ParisSaintGermain/",
-        "isoDate": "2026-12-10T19:45:00.000Z",
-        "date": "jeudi 10 décembre 2026",
-        "home": "PARIS SAINT-GERMAIN",
-        "away": "One Veszprém HC",
-        "competition": "EHF Champions League",
-        "round": "Main Round",
-        "location": "Paris (FRA)"
-    },
-    {
         "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/504891-us-orleans-45/equipe/2026_2421_SEM_1/saison",
         "isoDate": "2026-12-10T19:45:00.000Z",
@@ -581,6 +570,17 @@
         "competition": "L3 - Senior",
         "round": "Journée 15",
         "location": "N/A"
+    },
+    {
+        "sport": "handball",
+        "sourceUrl": "https://ehfcl.eurohandball.com/men/2026-27/clubs/details/hputODilVqNbBbAttPlUww/ParisSaintGermain/",
+        "isoDate": "2026-12-10T19:45:00.000Z",
+        "date": "jeudi 10 décembre 2026",
+        "home": "PARIS SAINT-GERMAIN",
+        "away": "One Veszprém HC",
+        "competition": "EHF Champions League",
+        "round": "Main Round",
+        "location": "Paris (FRA)"
     },
     {
         "sport": "handball",
@@ -671,6 +671,17 @@
         "location": "N/A"
     },
     {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/527078-aubervilliers-fcm/equipe/2026_11270_SEM_2/saison",
+        "isoDate": "2026-12-12T15:00:00.000Z",
+        "date": "samedi 12 décembre 2026",
+        "home": "FCM AUBERVILLIERS",
+        "away": "NEUILLY MARNE S.F.C.",
+        "competition": "N2 - Senior",
+        "round": "Journée 10",
+        "location": "N/A"
+    },
+    {
         "sport": "basketball",
         "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0092/clubs/idf0092031/equipes/200000005367092",
         "isoDate": "2026-12-12T15:00:00.000Z",
@@ -683,17 +694,6 @@
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/527078-aubervilliers-fcm/equipe/2026_11270_SEM_2/saison",
-        "isoDate": "2026-12-12T15:00:00.000Z",
-        "date": "samedi 12 décembre 2026",
-        "home": "FCM AUBERVILLIERS",
-        "away": "NEUILLY MARNE S.F.C.",
-        "competition": "N2 - Senior",
-        "round": "Journée 10",
-        "location": "N/A"
-    },
-    {
-        "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/500247-paris-saint-germain-fc/equipe/2026_364_SEM_2/saison",
         "isoDate": "2026-12-12T16:15:00.000Z",
         "date": "samedi 12 décembre 2026",
@@ -701,17 +701,6 @@
         "away": "PARIS FC",
         "competition": "L1 - Senior",
         "round": "Journée 14",
-        "location": "N/A"
-    },
-    {
-        "sport": "handball",
-        "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121445/",
-        "isoDate": "2026-12-12T17:00:00.000Z",
-        "date": "samedi 12 décembre 2026",
-        "home": "PARIS SAINT-GERMAIN HANDBALL",
-        "away": "GRAND POITIERS HANDBALL 86",
-        "competition": "NATIONALE 1 MASCULINE 2026-2027",
-        "round": "JOURNÉE 12",
         "location": "N/A"
     },
     {
@@ -760,17 +749,6 @@
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/500054-losc-lille-2/equipe/2026_199_SEM_8/saison",
-        "isoDate": "2026-12-12T17:00:00.000Z",
-        "date": "samedi 12 décembre 2026",
-        "home": "LILLE LOSC",
-        "away": "SC BASTIA 2",
-        "competition": "N2 - Senior",
-        "round": "Journée 10",
-        "location": "N/A"
-    },
-    {
-        "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/511876-us-torcy-pvm/equipe/2026_3896_SEM_2/saison",
         "isoDate": "2026-12-12T17:00:00.000Z",
         "date": "samedi 12 décembre 2026",
@@ -800,6 +778,17 @@
         "away": "AVOINE O. CHINON C.",
         "competition": "N2 - Senior",
         "round": "Journée 10",
+        "location": "N/A"
+    },
+    {
+        "sport": "handball",
+        "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121445/",
+        "isoDate": "2026-12-12T17:00:00.000Z",
+        "date": "samedi 12 décembre 2026",
+        "home": "PARIS SAINT-GERMAIN HANDBALL",
+        "away": "GRAND POITIERS HANDBALL 86",
+        "competition": "NATIONALE 1 MASCULINE 2026-2027",
+        "round": "JOURNÉE 12",
         "location": "N/A"
     },
     {
@@ -836,17 +825,6 @@
         "location": "N/A"
     },
     {
-        "sport": "handball",
-        "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121447/",
-        "isoDate": "2026-12-12T19:00:00.000Z",
-        "date": "samedi 12 décembre 2026",
-        "home": "TREMBLAY-EN-FRANCE",
-        "away": "FOLSCHVILLER",
-        "competition": "NATIONALE 1 MASCULINE 2026-2027",
-        "round": "JOURNÉE 12",
-        "location": "N/A"
-    },
-    {
         "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/500260-chantilly-us/equipe/2026_374_SEM_1/saison",
         "isoDate": "2026-12-12T19:00:00.000Z",
@@ -858,6 +836,17 @@
         "location": "N/A"
     },
     {
+        "sport": "handball",
+        "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121447/",
+        "isoDate": "2026-12-12T19:00:00.000Z",
+        "date": "samedi 12 décembre 2026",
+        "home": "TREMBLAY-EN-FRANCE",
+        "away": "FOLSCHVILLER",
+        "competition": "NATIONALE 1 MASCULINE 2026-2027",
+        "round": "JOURNÉE 12",
+        "location": "N/A"
+    },
+    {
         "sport": "basketball",
         "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0092/clubs/idf0092031/equipes/200000005368245",
         "isoDate": "2026-12-12T20:30:00.000Z",
@@ -866,6 +855,39 @@
         "away": "LIMOGES CSP (SASP)",
         "competition": "BETCLICE",
         "round": "J11",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500054-losc-lille-2/equipe/2026_199_SEM_8/saison",
+        "isoDate": "2026-12-13T13:00:00.000Z",
+        "date": "dimanche 13 décembre 2026",
+        "home": "LILLE LOSC",
+        "away": "SC BASTIA 2",
+        "competition": "N2 - Senior",
+        "round": "Journée 10",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/582560-c-chartres-f/equipe/2026_191772_U19_2/saison",
+        "isoDate": "2026-12-13T13:30:00.000Z",
+        "date": "dimanche 13 décembre 2026",
+        "home": "C'CHARTRES FOOTBALL",
+        "away": "FC ST LO MANCHE",
+        "competition": "COUPE GAMBARDELLA CRÉDIT AGRICOLE - U19 - U18",
+        "round": "1er Tour Fédéral",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500568-paris-fc/equipe/2026_616_U18F_5/saison",
+        "isoDate": "2026-12-13T13:30:00.000Z",
+        "date": "dimanche 13 décembre 2026",
+        "home": "PARIS FC",
+        "away": "FC FLEURY 91",
+        "competition": "COUPE NIKE FÉMININE U18 - U18 F - U17 F - U16 F",
+        "round": "32èmes de finale",
         "location": "N/A"
     },
     {
@@ -1067,6 +1089,17 @@
         "location": "N/A"
     },
     {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500240-amiens-sc/equipe/2026_358_U19_2/saison",
+        "isoDate": "2026-12-19T13:30:00.000Z",
+        "date": "samedi 19 décembre 2026",
+        "home": "AMIENS SC",
+        "away": "FC ROUEN 1899",
+        "competition": "CHAMPIONNAT NATIONAL U19 - U19 - U18",
+        "round": "Journée 15",
+        "location": "N/A"
+    },
+    {
         "sport": "handball",
         "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-1-masculine-2026-2027-32469/equipe-2121446/",
         "isoDate": "2026-12-19T17:30:00.000Z",
@@ -1139,17 +1172,6 @@
         "date": "dimanche 20 décembre 2026",
         "home": "PARIS SAINT-GERMAIN",
         "away": "RACING CLUB FRANCE",
-        "competition": "CHAMPIONNAT NATIONAL U19 - U19 - U18",
-        "round": "Journée 15",
-        "location": "N/A"
-    },
-    {
-        "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/500240-amiens-sc/equipe/2026_358_U19_2/saison",
-        "isoDate": "2026-12-20T13:30:00.000Z",
-        "date": "dimanche 20 décembre 2026",
-        "home": "AMIENS SC",
-        "away": "FC ROUEN 1899",
         "competition": "CHAMPIONNAT NATIONAL U19 - U19 - U18",
         "round": "Journée 15",
         "location": "N/A"
@@ -1320,6 +1342,17 @@
         "location": "N/A"
     },
     {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500247-paris-saint-germain/equipe/2026_364_U19_1/saison",
+        "isoDate": "2027-01-03T13:30:00.000Z",
+        "date": "dimanche 3 janvier 2027",
+        "home": "PARIS SAINT-GERMAIN",
+        "away": "VALENCIENNES FC",
+        "competition": "CHAMPIONNAT NATIONAL U19 - U19 - U18",
+        "round": "Journée 11",
+        "location": "N/A"
+    },
+    {
         "sport": "handball",
         "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/ligue-butagaz-energie-2026-2027-30618/equipe-2118508/",
         "isoDate": "2027-01-06T19:30:00.000Z",
@@ -1339,28 +1372,6 @@
         "away": "TARBES LOURDES",
         "competition": "NM1",
         "round": "J18",
-        "location": "N/A"
-    },
-    {
-        "sport": "basketball",
-        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0092/clubs/idf0092031/equipes/200000005367092",
-        "isoDate": "2027-01-09T17:00:00.000Z",
-        "date": "samedi 9 janvier 2027",
-        "home": "NANTERRE 92",
-        "away": "PARIS BASKETBALL",
-        "competition": "ESPOIRS",
-        "round": "J14",
-        "location": "N/A"
-    },
-    {
-        "sport": "basketball",
-        "sourceUrl": "https://competitions.ffbb.com/ligues/hdf/comites/0002/clubs/hdf0002018/equipes/200000005367096",
-        "isoDate": "2027-01-09T17:00:00.000Z",
-        "date": "samedi 9 janvier 2027",
-        "home": "SAINT QUENTIN BASKET BALL",
-        "away": "BASKET CLUB MARITIME GRAVELINES - GRAND FORT PHILIPPE",
-        "competition": "ESPOIRS",
-        "round": "J14",
         "location": "N/A"
     },
     {
@@ -1394,6 +1405,28 @@
         "away": "BIESHEIM ASC",
         "competition": "N1 - Senior",
         "round": "Journée 13",
+        "location": "N/A"
+    },
+    {
+        "sport": "basketball",
+        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0092/clubs/idf0092031/equipes/200000005367092",
+        "isoDate": "2027-01-09T17:00:00.000Z",
+        "date": "samedi 9 janvier 2027",
+        "home": "NANTERRE 92",
+        "away": "PARIS BASKETBALL",
+        "competition": "ESPOIRS",
+        "round": "J14",
+        "location": "N/A"
+    },
+    {
+        "sport": "basketball",
+        "sourceUrl": "https://competitions.ffbb.com/ligues/hdf/comites/0002/clubs/hdf0002018/equipes/200000005367096",
+        "isoDate": "2027-01-09T17:00:00.000Z",
+        "date": "samedi 9 janvier 2027",
+        "home": "SAINT QUENTIN BASKET BALL",
+        "away": "BASKET CLUB MARITIME GRAVELINES - GRAND FORT PHILIPPE",
+        "competition": "ESPOIRS",
+        "round": "J14",
         "location": "N/A"
     },
     {
@@ -1454,8 +1487,8 @@
     {
         "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/500247-paris-saint-germain-fc/equipe/2026_364_SEM_2/saison",
-        "isoDate": "2027-01-13T13:30:00.000Z",
-        "date": "mercredi 13 janvier 2027",
+        "isoDate": "2027-01-11T16:00:00.000Z",
+        "date": "lundi 11 janvier 2027",
         "home": "PARIS SAINT-GERMAIN",
         "away": "EA GUINGAMP",
         "competition": "CHALLENGE ESPOIRS - Senior",
@@ -1471,6 +1504,17 @@
         "away": "FC BORGO",
         "competition": "N1 - Senior",
         "round": "Journée 14",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500247-paris-saint-germain/equipe/2026_364_SEF_3/saison",
+        "isoDate": "2027-01-15T20:00:00.000Z",
+        "date": "vendredi 15 janvier 2027",
+        "home": "PARIS SAINT-GERMAIN",
+        "away": "RC LENS",
+        "competition": "ARKEMA PREMIERE LIGUE - Senior F",
+        "round": "Journée 13",
         "location": "N/A"
     },
     {
@@ -1493,6 +1537,17 @@
         "away": "ADA BLOIS BASKET 41",
         "competition": "ÉLIT2",
         "round": "J19",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500037-fc-rouen-1899/equipe/2026_184_SEM_1/saison",
+        "isoDate": "2027-01-16T13:45:00.000Z",
+        "date": "samedi 16 janvier 2027",
+        "home": "FC ROUEN",
+        "away": "VERSAILLES 78 FC",
+        "competition": "L3 - Senior",
+        "round": "Journée 16",
         "location": "N/A"
     },
     {
@@ -1526,17 +1581,6 @@
         "away": "BLOIS F. 41",
         "competition": "N2 - Senior",
         "round": "Journée 11",
-        "location": "N/A"
-    },
-    {
-        "sport": "basketball",
-        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0075/clubs/idf0075077/equipes/200000005367093",
-        "isoDate": "2027-01-16T17:00:00.000Z",
-        "date": "samedi 16 janvier 2027",
-        "home": "PARIS BASKETBALL",
-        "away": "ASVEL BASKET",
-        "competition": "ESPOIRS",
-        "round": "J15",
         "location": "N/A"
     },
     {
@@ -1629,13 +1673,24 @@
     },
     {
         "sport": "football",
-        "sourceUrl": "https://epreuves.fff.fr/competition/club/500247-paris-saint-germain/equipe/2026_364_SEF_3/saison",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500710-sainte-genevieve-football-club/equipe/2026_675_SEM_2/saison",
         "isoDate": "2027-01-16T17:00:00.000Z",
         "date": "samedi 16 janvier 2027",
-        "home": "PARIS SAINT-GERMAIN",
-        "away": "RC LENS",
-        "competition": "ARKEMA PREMIERE LIGUE - Senior F",
-        "round": "Journée 13",
+        "home": "FC SAINTE GENEVIEVE",
+        "away": "BRETIGNY FCS",
+        "competition": "N2 - Senior",
+        "round": "Journée 11",
+        "location": "N/A"
+    },
+    {
+        "sport": "basketball",
+        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0075/clubs/idf0075077/equipes/200000005367093",
+        "isoDate": "2027-01-16T17:00:00.000Z",
+        "date": "samedi 16 janvier 2027",
+        "home": "PARIS BASKETBALL",
+        "away": "ASVEL BASKET",
+        "competition": "ESPOIRS",
+        "round": "J15",
         "location": "N/A"
     },
     {
@@ -1661,17 +1716,6 @@
         "location": "N/A"
     },
     {
-        "sport": "basketball",
-        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0075/clubs/idf0075077/equipes/200000005368246",
-        "isoDate": "2027-01-16T20:00:00.000Z",
-        "date": "samedi 16 janvier 2027",
-        "home": "PARIS BASKETBALL",
-        "away": "ASVEL BASKET (SAS)",
-        "competition": "BETCLICE",
-        "round": "J16",
-        "location": "N/A"
-    },
-    {
         "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/500568-paris-fc/equipe/2026_616_SEF_2/saison",
         "isoDate": "2027-01-16T20:00:00.000Z",
@@ -1680,6 +1724,17 @@
         "away": "OL LYONNES",
         "competition": "ARKEMA PREMIERE LIGUE - Senior F",
         "round": "Journée 13",
+        "location": "N/A"
+    },
+    {
+        "sport": "basketball",
+        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0075/clubs/idf0075077/equipes/200000005368246",
+        "isoDate": "2027-01-16T20:00:00.000Z",
+        "date": "samedi 16 janvier 2027",
+        "home": "PARIS BASKETBALL",
+        "away": "ASVEL BASKET (SAS)",
+        "competition": "BETCLICE",
+        "round": "J16",
         "location": "N/A"
     },
     {
@@ -1991,28 +2046,6 @@
         "location": "N/A"
     },
     {
-        "sport": "basketball",
-        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0092/clubs/idf0092031/equipes/200000005367092",
-        "isoDate": "2027-01-23T17:00:00.000Z",
-        "date": "samedi 23 janvier 2027",
-        "home": "NANTERRE 92",
-        "away": "SAOS CHORALE DE ROANNE BASKET",
-        "competition": "ESPOIRS",
-        "round": "J16",
-        "location": "N/A"
-    },
-    {
-        "sport": "basketball",
-        "sourceUrl": "https://competitions.ffbb.com/ligues/hdf/comites/0002/clubs/hdf0002018/equipes/200000005367096",
-        "isoDate": "2027-01-23T17:00:00.000Z",
-        "date": "samedi 23 janvier 2027",
-        "home": "SAINT QUENTIN BASKET BALL",
-        "away": "ELAN BEARNAIS PAU LACQ ORTHEZ",
-        "competition": "ESPOIRS",
-        "round": "J16",
-        "location": "N/A"
-    },
-    {
         "sport": "football",
         "sourceUrl": "https://epreuves.fff.fr/competition/club/539013-racing-club-france/equipe/2026_19429_SEM_2/saison",
         "isoDate": "2027-01-23T17:00:00.000Z",
@@ -2120,6 +2153,28 @@
         "away": "US ALENCONNAISE 61",
         "competition": "N2 - Senior",
         "round": "Journée 12",
+        "location": "N/A"
+    },
+    {
+        "sport": "basketball",
+        "sourceUrl": "https://competitions.ffbb.com/ligues/idf/comites/0092/clubs/idf0092031/equipes/200000005367092",
+        "isoDate": "2027-01-23T17:00:00.000Z",
+        "date": "samedi 23 janvier 2027",
+        "home": "NANTERRE 92",
+        "away": "SAOS CHORALE DE ROANNE BASKET",
+        "competition": "ESPOIRS",
+        "round": "J16",
+        "location": "N/A"
+    },
+    {
+        "sport": "basketball",
+        "sourceUrl": "https://competitions.ffbb.com/ligues/hdf/comites/0002/clubs/hdf0002018/equipes/200000005367096",
+        "isoDate": "2027-01-23T17:00:00.000Z",
+        "date": "samedi 23 janvier 2027",
+        "home": "SAINT QUENTIN BASKET BALL",
+        "away": "ELAN BEARNAIS PAU LACQ ORTHEZ",
+        "competition": "ESPOIRS",
+        "round": "J16",
         "location": "N/A"
     },
     {
@@ -2332,6 +2387,28 @@
         "location": "N/A"
     },
     {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500108-beauvais-oise-as/equipe/2026_244_SEM_1/saison",
+        "isoDate": "2027-01-24T13:30:00.000Z",
+        "date": "dimanche 24 janvier 2027",
+        "home": "AS BEAUVAIS OISE",
+        "away": "MONTREUIL SUR MER US",
+        "competition": "Seniors Régional 2 - Senior",
+        "round": "Journée 7",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/537103-le-mans-fc/equipe/2026_18056_SEF_3/saison",
+        "isoDate": "2027-01-24T14:00:00.000Z",
+        "date": "dimanche 24 janvier 2027",
+        "home": "LE MANS FC",
+        "away": "AS SAINT ETIENNE",
+        "competition": "SECONDE LIGUE - Senior F",
+        "round": "Journée 12",
+        "location": "N/A"
+    },
+    {
         "sport": "handball",
         "sourceUrl": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/ligue-butagaz-energie-2026-2027-30618/equipe-2118505/",
         "isoDate": "2027-01-27T19:00:00.000Z",
@@ -2373,6 +2450,39 @@
         "away": "JSA BORDEAUX METROPOLE BASKET",
         "competition": "NM1",
         "round": "J22",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/500037-fc-rouen-1899/equipe/2026_184_SEM_1/saison",
+        "isoDate": "2027-01-30T13:45:00.000Z",
+        "date": "samedi 30 janvier 2027",
+        "home": "FC ROUEN",
+        "away": "US ORLEANS 45",
+        "competition": "L3 - Senior",
+        "round": "Journée 18",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/524861-fc-fleury-91/equipe/2026_9753_SEM_2/saison",
+        "isoDate": "2027-01-30T13:45:00.000Z",
+        "date": "samedi 30 janvier 2027",
+        "home": "FC FLEURY 91",
+        "away": "AS CANNES",
+        "competition": "L3 - Senior",
+        "round": "Journée 18",
+        "location": "N/A"
+    },
+    {
+        "sport": "football",
+        "sourceUrl": "https://epreuves.fff.fr/competition/club/523264-paris-13-atletico/equipe/2026_8738_SEM_2/saison",
+        "isoDate": "2027-01-30T13:45:00.000Z",
+        "date": "samedi 30 janvier 2027",
+        "home": "PARIS 13 ATLETICO",
+        "away": "FCVB",
+        "competition": "L3 - Senior",
+        "round": "Journée 18",
         "location": "N/A"
     }
 ]
