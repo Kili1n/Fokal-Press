@@ -1,19 +1,14 @@
-// Fonction utilitaire pour générer l'avatar robuste (Image + Proxy + Initiale)
+// Avatar robuste (image via proxy + initiale). Toutes les valeurs sont échappées.
 function getAvatarHTML(photoURL, displayName, size = 36) {
-    const initial = (displayName || "U").charAt(0).toUpperCase();
-    
-    // On applique le même principe que fetchInstaProfilePic (Proxy wsrv.nl) 
-    // pour éviter les blocages CORS sur les photos des amis.
-    let safeUrl = photoURL || '';
-    if (safeUrl && !safeUrl.includes('wsrv.nl') && !safeUrl.includes('ui-avatars.com')) {
-        safeUrl = `https://wsrv.nl/?url=${encodeURIComponent(safeUrl)}&maxage=1d`;
-    }
-    
+    const initial = avatarInitial(displayName);
+    const safeUrl = escapeHtml(proxiedAvatarUrl(photoURL));
+    const px = Number(size) || 36;
+
     return `
-    <div style="width: ${size}px; height: ${size}px; background: white; color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: ${Math.round(size/2.5)}px; font-weight: 700; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid var(--border-color);">
-        <img src="${safeUrl}" 
-             crossorigin="anonymous" 
-             style="width: 100%; height: 100%; object-fit: cover;" 
+    <div style="width: ${px}px; height: ${px}px; background: white; color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: ${Math.round(px/2.5)}px; font-weight: 700; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid var(--border-color);">
+        <img src="${safeUrl}"
+             crossorigin="anonymous"
+             style="width: 100%; height: 100%; object-fit: cover;"
              onerror="this.style.display='none'; this.parentNode.innerText='${initial}';">
     </div>`;
 }

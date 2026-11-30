@@ -22,7 +22,7 @@ async function updateFriendsUI() {
                         <div style="display: flex; align-items: center; gap: 10px;">
                             ${getAvatarHTML(reqUser.photoURL, reqUser.displayName, 36)}
                             <div style="display: flex; flex-direction: column;">
-                                <span style="font-size: 11px; color: var(--text-secondary);">@${reqUser.instagram}</span>
+                                <span style="font-size: 11px; color: var(--text-secondary);">@${escapeHtml(reqUser.instagram)}</span>
                             </div>
                         </div>
                         <div style="display: flex; gap: 8px;">
@@ -54,7 +54,7 @@ async function updateFriendsUI() {
                     <div onclick="openFriendProfile('${friendUid}')" style="display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; margin-bottom: 5px;">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             ${getAvatarHTML(friend.photoURL, friend.instagram, 36)}
-                            <span style="font-weight: 600; font-size: 14px; color: var(--text-primary);">@${friend.instagram}</span>
+                            <span style="font-weight: 600; font-size: 14px; color: var(--text-primary);">@${escapeHtml(friend.instagram)}</span>
                         </div>
                         <i class="fa-solid fa-chevron-right" style="color: var(--text-secondary); font-size: 14px;"></i>
                     </div>
@@ -98,7 +98,7 @@ async function loadSentRequests() {
                     <div style="display: flex; align-items: center; gap: 10px;">
                         ${getAvatarHTML(targetData.photoURL, targetData.displayName, 36)}
                         <div style="display: flex; flex-direction: column;">
-                            <span style="font-size: 11px; color: var(--text-secondary);">@${targetData.instagram}</span>
+                            <span style="font-size: 11px; color: var(--text-secondary);">@${escapeHtml(targetData.instagram)}</span>
                         </div>
                     </div>
                     <button onclick="cancelFriendRequest('${targetUid}')" class="login-submit-btn" style="width: auto; padding: 6px 12px; margin: 0; background: transparent; border: 1px solid #FF3B30; color: #FF3B30; font-size: 12px; border-radius: 6px;">
@@ -162,13 +162,10 @@ window.injectFriendsOnCards = async function() {
                 if (count < 3) {
                     const marginLeft = count === 0 ? '0' : '-10px';
                     const zIndex = 10 - count;
-                    const initial = (user.displayName || user.instagram || "U").charAt(0).toUpperCase();
+                    const initial = avatarInitial(user.displayName || user.instagram);
                     
-                    // Sécurisation de l'image (Proxy anti-CORS)
-                    let safeUrl = user.photoURL || '';
-                    if (safeUrl && !safeUrl.includes('wsrv.nl') && !safeUrl.includes('ui-avatars.com')) {
-                        safeUrl = `https://wsrv.nl/?url=${encodeURIComponent(safeUrl)}&maxage=1d`;
-                    }
+                    // Sécurisation de l'image (proxy anti-CORS, http(s) uniquement)
+                    const safeUrl = escapeHtml(proxiedAvatarUrl(user.photoURL));
 
                     // Détermination du statut exact
                     let currentStatus = 'envie'; // Par défaut
@@ -198,7 +195,7 @@ window.injectFriendsOnCards = async function() {
                          style="position: relative; width: 26px; height: 26px; margin-left: ${marginLeft}; z-index: ${zIndex}; cursor: pointer; transition: transform 0.2s ease;"
                          onmouseover="this.style.transform='translateY(-2px)'"
                          onmouseout="this.style.transform='translateY(0)'"
-                         title="@${user.instagram || 'Inconnu'} ${statusTitle}">
+                         title="@${escapeHtml(user.instagram || 'Inconnu')} ${statusTitle}">
                         
                         <div style="width: 100%; height: 100%; background: white; color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; border: 2px solid var(--card-bg);">
                             <img src="${safeUrl}" crossorigin="anonymous" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentNode.innerText='${initial}';">
@@ -215,7 +212,7 @@ window.injectFriendsOnCards = async function() {
         if (count > 3) {
             const extraNames = usersHere.map(u => u.instagram || u.displayName).join(', ');
             html += `
-            <div style="width: 26px; height: 26px; border-radius: 50%; background: var(--bg-secondary); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid var(--card-bg); margin-left: -10px; z-index: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" title="${extraNames}">
+            <div style="width: 26px; height: 26px; border-radius: 50%; background: var(--bg-secondary); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid var(--card-bg); margin-left: -10px; z-index: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" title="${escapeHtml(extraNames)}">
                 +${count - 3}
             </div>`;
         }
@@ -351,8 +348,8 @@ window.openFriendProfile = async (friendUid) => {
     // Rendre le pseudo cliquable vers Instagram
     if (friend.instagram) {
         document.getElementById('friendProfileName').innerHTML = `
-            <a href="https://www.instagram.com/${friend.instagram}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none; cursor: pointer;" title="Voir sur Instagram">
-                <i class="fa-brands fa-instagram"></i> @${friend.instagram}
+            <a href="https://www.instagram.com/${encodeURIComponent(sanitizeInstagram(friend.instagram))}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none; cursor: pointer;" title="Voir sur Instagram">
+                <i class="fa-brands fa-instagram"></i> @${escapeHtml(friend.instagram)}
             </a>`;
         
         // Petit effet visuel au survol pour bien faire comprendre que c'est cliquable
@@ -826,10 +823,7 @@ window.checkPendingInvitations = async function() {
         const modal = document.getElementById('inviteMatchModal');
         document.getElementById('inviteHostName').textContent = hostUser.instagram || "Un ami";
         
-        let safeUrl = hostUser.photoURL || 'data/default-team.png';
-        if (safeUrl !== 'data/default-team.png' && !safeUrl.includes('wsrv.nl') && !safeUrl.includes('ui-avatars.com')) {
-            safeUrl = `https://wsrv.nl/?url=${encodeURIComponent(safeUrl)}&maxage=1d`;
-        }
+        const safeUrl = proxiedAvatarUrl(hostUser.photoURL) || 'data/default-team.png';
         document.getElementById('inviteHostPic').src = safeUrl;
 
         const parts = inviteMatchId.split('_');
@@ -1007,7 +1001,7 @@ const cleanInstagramInput = (input) => {
     username = username.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "");
     username = username.replace(/\/$/, "");
     username = username.replace(/^@/, "");
-    return username.split('?')[0].toLowerCase();
+    return sanitizeInstagram(username.split('?')[0]);
 };
 
 // Fonction pour générer la grille d'historique de l'ami (Façon Vue Liste)
@@ -1172,7 +1166,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div style="display:flex; align-items:center; justify-content:space-between;">
                             <div style="display:flex; align-items:center; gap:10px;" onclick="openFriendProfile('${targetUid}')" title="Voir le profil">
                                 ${getAvatarHTML(targetData.photoURL, targetData.instagram, 36)}
-                                <span style="font-weight: 600; font-size: 13px;">@${targetData.instagram}</span>
+                                <span style="font-weight: 600; font-size: 13px;">@${escapeHtml(targetData.instagram)}</span>
                             </div>
                             <button onclick="sendFriendRequest('${targetUid}')" class="login-submit-btn" style="width:auto; padding:6px 12px; margin:0; background:var(--accent); color:white; font-size: 12px;">
                                 <i class="fa-solid fa-user-plus"></i> Ajouter
