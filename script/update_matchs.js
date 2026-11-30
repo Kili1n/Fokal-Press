@@ -802,6 +802,18 @@ async function run() {
         .sort((a, b) => a.timestamp - b.timestamp)
         .map(({ timestamp, ...rest }) => rest);
 
+    // Garde-fou : si le scraping a presque tout perdu (site en panne, sélecteur cassé), on garde le fichier actuel
+    if (fs.existsSync(OUTPUT_FILE)) {
+        try {
+            const previous = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
+            if (Array.isArray(previous) && previous.length >= 20 && allMatches.length < previous.length * 0.5) {
+                console.error(`❌ Seulement ${allMatches.length} matchs récupérés (contre ${previous.length} dans le fichier actuel). ${OUTPUT_FILE} n'est PAS modifié.`);
+                await browser.close();
+                process.exit(1);
+            }
+        } catch (e) { /* fichier actuel illisible : on l'écrase */ }
+    }
+
     // Sauvegarde
     if (!fs.existsSync('data')) fs.mkdirSync('data');
     fs.writeFileSync(OUTPUT_FILE, JSON.stringify(allMatches, null, 4));
@@ -817,4 +829,4 @@ async function run() {
     await browser.close();
 }
 
-run();
+run().catch(err => { console.error(err); process.exit(1); });

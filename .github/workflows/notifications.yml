@@ -2,7 +2,7 @@ name: Daily Push Notifications
 
 on:
   schedule:
-    - cron: '0 9 * * *' # S'exécute tous les jours à 08:00 UTC (soit 9h ou 10h en France selon l'heure d'été/hiver)
+    - cron: '0 9 * * *' # Tous les jours à 09:00 UTC (10h en hiver, 11h en été, heure de Paris)
   workflow_dispatch: # Permet de lancer le script manuellement depuis GitHub pour tester
 
 jobs:
@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
 
       - name: Install Dependencies
         run: npm ci # Installe firebase-admin et web-push depuis package-lock.json

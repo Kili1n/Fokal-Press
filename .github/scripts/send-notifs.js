@@ -39,13 +39,22 @@ async function run() {
     for (const doc of usersSnapshot.docs) {
         const userData = doc.data();
         if (!userData.pushSubscription) continue; 
-        const subscription = JSON.parse(userData.pushSubscription);
+        let subscription;
+        try {
+            subscription = typeof userData.pushSubscription === 'string'
+                ? JSON.parse(userData.pushSubscription) : userData.pushSubscription;
+        } catch (e) {
+            console.warn(`Abonnement illisible (utilisateur ${doc.id}), ignoré.`);
+            continue;
+        }
+        const pending = [];
+        const sendPushLater = (t, b) => pending.push([t, b]);
 
         // 1. Vérifier les matchs "Acceptés" pour AUJOURD'HUI
         if (userData.archives) {
             Object.values(userData.archives).forEach(match => {
                 if (match.dateObj && match.dateObj.startsWith(todayStr)) {
-                    sendPush(subscription, "📸 C'est le jour J !", `Ton match ${match.home.name} vs ${match.away.name} a lieu aujourd'hui. Prépare ton matériel !`);
+                    sendPushLater("📸 C'est le jour J !", `Ton match ${match.home.name} vs ${match.away.name} a lieu aujourd'hui. Prépare ton matériel !`);
                 }
             });
         }
@@ -70,7 +79,7 @@ async function run() {
                     }
 
                     const teams = `${homeName} vs ${awayName}`;
-                    sendPush(subscription, "⚠️ Toujours aucune réponse", `Le match ${teams} est dans 3 jours. N'oublie pas de relancer le club si tu n'as pas eu de réponse !`);
+                    sendPushLater("⚠️ Toujours aucune réponse", `Le match ${teams} est dans 3 jours. N'oublie pas de relancer le club si tu n'as pas eu de réponse !`);
                 }
             });
         }
@@ -99,7 +108,7 @@ async function run() {
                     }
 
                     const teams = `${homeName} vs ${awayName}`;
-                    sendPush(subscription, "⭐ Match dans 1 semaine !", `Tu veux toujours couvrir ${teams} ? C'est le moment d'envoyer ta demande d'accréditation !`);
+                    sendPushLater("⭐ Match dans 1 semaine !", `Tu veux toujours couvrir ${teams} ? C'est le moment d'envoyer ta demande d'accréditation !`);
                 }
             });
         }
@@ -112,18 +121,32 @@ async function run() {
                 ? "Quelqu'un vous a envoyé une demande d'ami. Ouvrez l'application pour l'accepter !" 
                 : `Vous avez ${reqCount} demandes d'amis en attente. Ouvrez l'application pour les accepter !`;
             
-            sendPush(subscription, notifTitle, notifBody);
+            sendPushLater(notifTitle, notifBody);
+        }
+
+        // Envoi séquentiel ; un abonnement expiré est supprimé du profil
+        for (const [t, b] of pending) {
+            const res = await sendPush(subscription, t, b);
+            if (res === 'gone') {
+                await doc.ref.update({ pushSubscription: admin.firestore.FieldValue.delete() });
+                console.log(`Abonnement expiré supprimé (utilisateur ${doc.id}).`);
+                break;
+            }
         }
     }
 }
 
+// Envoie une notification. Retourne 'gone' si l'abonnement est expiré (404/410), 'ok' ou 'error' sinon.
 async function sendPush(subscription, title, body) {
     try {
-        await webpush.sendNotification(subscription, JSON.stringify({ title, body, url: 'https://fokalpress.fr' }));
+        await webpush.sendNotification(subscription, JSON.stringify({ title, body, url: 'https://www.fokalpress.fr/app.html' }));
         console.log(`Notification envoyée : ${title}`);
+        return 'ok';
     } catch (err) {
-        console.error("Erreur d'envoi push (peut-être expiré):", err.statusCode);
+        if (err.statusCode === 404 || err.statusCode === 410) return 'gone';
+        console.error("Erreur d'envoi push :", err.statusCode || err.message);
+        return 'error';
     }
 }
 
-run().catch(console.error);
+run().catch(err => { console.error(err); process.exit(1); });
