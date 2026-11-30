@@ -332,23 +332,47 @@ async function scrapeFootball(page) {
                 } catch (e) { console.error(`   ⚠️ État JSON illisible pour ${teamConfig.name} :`, e.message); }
             }
 
-            // 3. Défilement : la page charge les mois suivants, dont les réponses JSON sont captées ci-dessus
-            await page.evaluate(async () => {
-                await new Promise((resolve) => {
-                    let totalHeight = 0;
-                    let distance = 100;
-                    let timer = setInterval(() => {
-                        let scrollHeight = document.body.scrollHeight;
-                        window.scrollBy(0, distance);
-                        totalHeight += distance;
-                        if (totalHeight >= scrollHeight) {
-                            clearInterval(timer);
-                            resolve();
-                        }
-                    }, 100);
+            // 3. Mois suivants : un appel par mois, fait depuis la page avec la même requête que celle du site
+            //    (forme exacte : mois entier, 20 par page). Le serveur refuse les variantes de cette forme.
+            const pad = (n) => String(n).padStart(2, '0');
+            let monthsFailed = false;
+            for (let d = new Date(now.getFullYear(), now.getMonth(), 1); d <= limitDate; d.setMonth(d.getMonth() + 1)) {
+                const y = d.getFullYear(), mo = d.getMonth() + 1;
+                const last = new Date(y, mo, 0).getDate();
+                const url = `/api/data/matches?idEquipe=${idEquipe}&dateDebut=${y}-${pad(mo)}-01T00:00:00%2B00:00&dateFin=${y}-${pad(mo)}-${pad(last)}T00:00:00%2B00:00&itemsPerPage=20&pagination=true`;
+                const res = await page.evaluate(async (u) => {
+                    try {
+                        const r = await fetch(u, { headers: { Accept: 'application/json' } });
+                        return { status: r.status, body: r.ok ? await r.json() : null };
+                    } catch (e) { return { status: 0, body: null }; }
+                }, url);
+                if (res.status === 200 && res.body) {
+                    collectFFFMatches(res.body, found);
+                    if (res.body['hydra:totalItems'] > 20) console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : ${res.body['hydra:totalItems']} matchs, seuls les 20 premiers sont lus.`);
+                } else {
+                    monthsFailed = true;
+                    console.log(`   ⚠️ ${teamConfig.name} ${pad(mo)}/${y} : réponse ${res.status} (mois ignoré).`);
+                }
+                await new Promise(r => setTimeout(r, 400));
+            }
+
+            // Repli si un mois n'a pas pu être lu : défilement de la page, qui charge les mois suivants (réponses captées plus haut)
+            if (monthsFailed) {
+                await page.evaluate(async () => {
+                    await new Promise((resolve) => {
+                        let totalHeight = 0;
+                        let timer = setInterval(() => {
+                            window.scrollBy(0, 100);
+                            totalHeight += 100;
+                            if (totalHeight >= document.body.scrollHeight) {
+                                clearInterval(timer);
+                                resolve();
+                            }
+                        }, 100);
+                    });
                 });
-            });
-            await page.waitForNetworkIdle({ idleTime: 1000, timeout: 8000 }).catch(() => {});
+                await page.waitForNetworkIdle({ idleTime: 1000, timeout: 8000 }).catch(() => {});
+            }
 
             // 4. Filtrage : matchs à domicile de l'équipe, entre aujourd'hui et +2 mois
             let debugReasons = [];
