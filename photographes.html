@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fokal Press - Dashboard pour Photographes de Sport</title>
+    <meta name="description" content="Gérez votre saison photo : calendriers matchs (Foot, Basket, Hand), calcul de trajets, météo et gestion des accréditations. Le dashboard 100% gratuit pour photographes.">
+    <meta name="keywords" content="photographe sport, accréditation ligue 1, calendrier matchs, logistique photographe, fokal press, dashboard photo">
+    <meta name="author" content="Kilian Lentz">
+    <link rel="canonical" href="https://www.fokalpress.fr/photographes.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.fokalpress.fr/photographes.html">
+    <meta property="og:title" content="Fokal Press - Le Dashboard des Photographes de Sport">
+    <meta property="og:description" content="Ne ratez plus aucune accréditation. Planifiez vos matchs, calculez vos coûts et gérez vos demandes en un seul endroit.">
+    <meta property="og:image" content="https://www.fokalpress.fr/data/screen_stats.png"> <meta property="og:locale" content="fr_FR">
+   <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Fokal Press",
+      "operatingSystem": "Web",
+      "applicationCategory": "BusinessApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "description": "Dashboard de planification logistique pour les photographes de sport incluant calendriers multi-sports et gestion d'accréditations."
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><path d='M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2Z' fill='%23007BFF'/><path transform='translate(0, -2)' d='M14.8333 9H13.6667L12.9375 8.25H11.0625L10.3333 9H9.16667C8.525 9 8 9.525 8 10.1667V13.6667C8 14.3083 8.525 14.8333 9.16667 14.8333H14.8333C15.475 14.8333 16 14.3083 16 13.6667V10.1667C16 9.525 15.475 9 14.8333 9ZM12 13.9583C10.8708 13.9583 9.95833 13.0458 9.95833 11.9167C9.95833 10.7875 10.8708 9.875 12 9.875C13.1292 9.875 14.0417 10.7875 14.0417 11.9167C14.0417 13.0458 13.1292 13.9583 12 13.9583Z' fill='white'/></svg>">
+    <style>
+        :root {
+            --bg-body: #050505;
+            --bg-card: #121212;
+            --bg-card-hover: #1c1c1e;
+            --accent: #0071E3;
+            --accent-glow: rgba(0, 113, 227, 0.5);
+            --text-main: #ffffff;
+            --text-muted: #a1a1a6;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+            opacity: 1;
+            transition: opacity 0.3s ease-in-out;            
+        }
+
+        body.fade-out {
+            opacity: 0;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+
+        /* --- UTILITY CLASSES --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .text-gradient {
+            background: linear-gradient(135deg, #fff 0%, #86868b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-accent { color: var(--accent); }
+        
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 28px; border-radius: 50px;
+            font-weight: 600; font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 0 20px var(--accent-glow);
+            border-radius: 50px; 
+            padding: 14px 30px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1); color: white;
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(5, 5, 5, 0.8); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border); padding: 16px 0;
+        }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+        /* --- HERO --- */
+        .hero {
+            padding: 180px 0 100px; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .hero-glow {
+            position: absolute; top: -20%; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 600px; background: var(--accent);
+            filter: blur(150px); opacity: 0.2; pointer-events: none; z-index: -1;
+        }
+        .hero h1 { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 24px; letter-spacing: -2px; }
+        .hero p { font-size: 1.25rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 40px; }
+
+        /* --- FEATURES GRID --- */
+        .features-section { padding: 80px 0; }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 colonnes pour 9 cartes */
+            gap: 24px;
+        }
+        
+        .feature-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 32px;
+            transition: 0.3s; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; height: 100%;
+        }
+        .feature-card:hover {
+            border-color: var(--accent); transform: translateY(-5px);
+            background: var(--bg-card-hover);
+        }
+        
+        .icon-box {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: rgba(0, 113, 227, 0.1); color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; margin-bottom: 20px;
+        }
+
+        .feature-card h3 { font-size: 1.5rem; margin-bottom: 12px; }
+        .feature-card p { color: var(--text-muted); margin-bottom: 24px; flex-grow: 1; }
+
+        .tag-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+        .tag {
+            font-size: 0.75rem; padding: 4px 10px; border-radius: 6px;
+            background: rgba(255,255,255,0.05); color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* --- SPECIFIC CARD STYLES --- */
+        .card-highlight { border-color: rgba(0, 113, 227, 0.3); background: linear-gradient(to bottom right, #121212, #0d1b2a); }
+
+        /* --- STATS BAR --- */
+        .stats-bar {
+            display: flex; justify-content: center; gap: 60px;
+            padding: 40px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+            margin: 60px 0;
+            flex-wrap: wrap;
+        }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 2rem; font-weight: 700; color: white; display: block; }
+        .stat-label { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* --- FOOTER --- */
+        footer { padding: 40px 0; text-align: center; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.9rem; }
+        .footer-links a { margin: 0 10px; } .footer-links a:hover { color: var(--accent); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .stats-bar { flex-direction: column; gap: 30px; }
+        }
+
+        /* --- HERO IMAGE --- */
+        .hero-image-wrapper {
+            margin-top: 60px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            display: inline-block;
+            max-width: 100%;
+            transform: perspective(1000px) rotateX(2deg);
+            transition: transform 0.5s ease;
+        }
+
+        .hero-image-wrapper:hover {
+            transform: perspective(1000px) rotateX(0deg);
+        }
+
+        .hero-image-wrapper img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- RESPONSIVE GRID --- */
+        @media (max-width: 1200px) {
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- GALLERY SECTION --- */
+        .gallery-section {
+            padding: 80px 0;
+            background: linear-gradient(to top, #050505, #0a0a0a);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: repeat(2, 250px);
+            gap: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #000;
+            display: flex;
+        }
+
+        .gallery-item img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            transition: transform 0.5s ease;
+            flex-shrink: 0;
+        }
+
+        .item-large {
+            grid-column: 1 / 2;
+            grid-row: 1 / 3;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        #last_list {
+            padding-bottom: 40px;
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px; 
+            background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 50%, transparent 100%);
+            color: white;
+            z-index: 2;
+            transition: padding-bottom 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: none;
+        }
+
+        .gallery-item:hover .gallery-caption {
+            padding-bottom: 40px;
+        }
+
+        .gallery-caption h4, .gallery-caption p {
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover .gallery-caption h4 {
+            transform: translateY(-5px);
+        }
+
+        @media (min-width: 901px) {
+            .gallery-grid {
+                display: grid;
+                gap: 20px;
+                grid-template-rows: 350px 300px !important;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .gallery-grid {
+                grid-template-columns: 1fr !important;
+                grid-template-rows: auto !important;
+            }
+            .item-large {
+                grid-column: auto;
+                grid-row: auto;
+                height: 300px;
+            }
+            .gallery-item {
+                grid-column: auto !important;
+                grid-row: auto !important;
+                height: 300px !important;
+                object-position: top center;
+            }
+        }
+
+        /* --- FINAL CTA STYLES --- */
+        .final-cta {
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .cta-card {
+            background: linear-gradient(135deg, #0071E3 0%, #0056b3 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 113, 227, 0.2);
+        }
+
+        .cta-card .btn-primary:hover {
+            transform: scale(1.05);
+            background: #f5f5f7;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- FIX MOBILE GLOBAL --- */
+        @media (max-width: 768px) {
+            .cta-card {
+                padding: 40px 15px !important;
+                margin: 0 10px;
+            }
+
+            .cta-card h2 {
+                font-size: 1.8rem !important;
+                line-height: 1.1;
+            }
+
+            .cta-buttons {
+                display: flex;
+                justify-content: center;
+                width: 100%;
+            }
+
+            .cta-card .btn-primary {
+                width: 100%;
+                max-width: 320px;
+                font-size: 0.95rem !important;
+                padding: 14px 15px !important;
+                white-space: normal;
+                text-align: center;
+                display: inline-block;
+                line-height: 1.2;
+                border-radius: 12px !important;
+            }
+
+            .problem-grid {
+                grid-template-columns: 1fr !important;
+                gap: 25px;
+                text-align: left;
+            }
+            
+            .problem-content h3 {
+                font-size: 1.6rem !important;
+            }
+        }
+
+        .faq-section { padding: 100px 0; background: #080808; }
+        .faq-grid { max-width: 850px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: 0.3s;
+        }
+        .faq-item:hover { border-color: rgba(255,255,255,0.2); }
+        .faq-question { font-weight: 700; font-size: 1.15rem; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+        .faq-question i { color: var(--accent); font-size: 0.9rem; }
+        .faq-answer { color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; }
+        
+        /* --- ANIMATION DE RÉVÉLATION --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform, opacity;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Optionnel : Délai progressif pour les listes de cartes */
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-content">
+            <div class="logo">
+                 <div style="
+                    position: relative;
+                    width: 28px; height: 38px;
+                    background: #ffffff;
+                    border-radius: 4px;
+                    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+                    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+                    margin-right: 16px;
+                    overflow: hidden;
+                    transform: rotate(-8deg);
+                    transition: transform 0.3s ease;
+                "
+                onmouseover="this.style.transform='rotate(0deg) scale(1.1)'" 
+                onmouseout="this.style.transform='rotate(-8deg)'">
+                
+                <div style="
+                    width: 8px; height: 3px;
+                    background: #e0e0e0;
+                    border-radius: 2px;
+                    margin-top: 3px;
+                "></div>
+
+                <div style="
+                    width: 100%; height: 6px;
+                    background: var(--accent);
+                    margin-top: 3px;
+                "></div>
+
+                <div style="
+                    position: relative;
+                    flex-grow: 1;
+                    display: flex; align-items: center; justify-content: center;
+                    padding-bottom: 2px;
+                    width: 100%;
+                ">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 16.5L8 14.5L14 16.5L21 13.5V20.5L14 23.5L8 21.5L3 23.5V16.5Z" fill="#e0e0e0"/>
+                        <path d="M8 14.5V21.5M14 16.5V23.5" stroke="white" stroke-width="0.5"/>
+
+                        <g transform="translate(3, 0) scale(0.75)">
+                            <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2Z" fill="var(--accent)"/>
+                            <path transform="translate(0, -2)" d="M14.8333 9H13.6667L12.9375 8.25H11.0625L10.3333 9H9.16667C8.525 9 8 9.525 8 10.1667V13.6667C8 14.3083 8.525 14.8333 9.16667 14.8333H14.8333C15.475 14.8333 16 14.3083 16 13.6667V10.1667C16 9.525 15.475 9 14.8333 9ZM12 13.9583C10.8708 13.9583 9.95833 13.0458 9.95833 11.9167C9.95833 10.7875 10.8708 9.875 12 9.875C13.1292 9.875 14.0417 10.7875 14.0417 11.9167C14.0417 13.0458 13.1292 13.9583 12 13.9583Z" fill="white"/>
+                        </g>
+                    </svg>
+                </div>
+            </div> FokalPress
+            </div>
+            <a href="app.html" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.9rem;">
+                Accéder à l'App
+            </a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-glow"></div>
+        <div class="container">
+            <h1 class="sr-only">
+                <span class="text-gradient">Dashboard pour Photographes de Sport</span><br>
+                Gestion d'Accréditations & Planning
+            </h1>
+            <h1><span class="text-gradient">Ne manquez plus aucun match.</span><br>Ne ratez aucune accréditation.</h1>
+            
+            <p>
+                Fini la chasse aux matchs, la recherche laborieuse de contacts et les oublis de relance. 
+                Visualisez les calendriers, calculez vos trajets, synchronisez vos demandes d'accréditations et <strong>analysez vos statistiques</strong> de la saison <strong>dans le Cloud</strong>. 
+                L'outil pro, collaboratif et <strong>100% gratuit</strong>.
+            </p>
+
+            <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                <a href="app.html" class="btn btn-primary">
+                    <i class="fa-solid fa-rocket"></i> Lancer le Dashboard
+                </a>
+                <a href="#features" class="btn btn-secondary">
+                    <i class="fa-solid fa-chevron-down"></i> Découvrir
+                </a>
+            </div>
+
+            <div class="stats-bar reveal">
+                <div class="stat-item">
+                    <span class="stat-num">3 Sports</span>
+                    <span class="stat-label">Foot, Basket, Hand</span>
+                </div>
+
+                <div class="stat-item">
+                    <span class="stat-num">U17 à Pros</span>    
+                    <span class="stat-label">Seniors H/F, U19 Nat...</span>
+                </div>
+
+                <div class="stat-item">
+                    <span class="stat-num">J+60</span>
+                    <span class="stat-label">Planning à jour</span>
+                </div>
+
+                <div class="stat-item">
+                    <span class="stat-num">Cloud</span>
+                    <span class="stat-label">Sync Multi-Devices</span>
+                </div>
+            </div>
+
+            <div class="hero-image-wrapper reveal">
+                <img src="data/screen.png" alt="Interface du Dashboard Fokal Press">
+            </div>
+
+        </div>
+    </section>
+
+    <section class="problem-section reveal">
+        <div class="container">
+            <div class="problem-grid">
+                <div class="problem-content">
+                    <h2 class="text-accent" style="font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px;">Le constat</h2>
+                    <h3 style="font-size: 2.5rem; line-height: 1.2; margin-bottom: 24px;">La logistique du photographe est un <span style="color: #ff3b30;">casse-tête</span>.</h3>
+                    <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 20px;">
+                        Aujourd'hui, planifier une sortie terrain demande de jongler entre les sites des fédérations, Google Maps pour les distances, et vos propres notes pour ne pas oublier de relancer un club.
+                    </p>
+                    <ul class="problem-list">
+                        <li><i class="fa-solid fa-circle-xmark" style="color: #ff3b30;"></i> Calendriers éparpillés entre Foot, Basket et Hand.</li>
+                        <li><i class="fa-solid fa-circle-xmark" style="color: #ff3b30;"></i> Calcul manuel des trajets pour chaque match.</li>
+                        <li id="last_list"><i class="fa-solid fa-circle-xmark" style="color: #ff3b30;"></i> Perte de temps à chercher les contacts presse.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="features" class="features-section reveal">
+        <div class="container">
+            <h2 style="font-size: 2rem; margin-bottom: 40px;">La solution : FokalPress</h2>
+            
+            <div class="grid-3">
+
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-calendar-days"></i></div>
+                    <h3>Planning Centralisé</h3>
+                    <p>
+                        Football, Basket, Hand : tout est réuni. Filtrez par compétition (L1, U19...), par club ou distance, et exportez le match vers Google Agenda en un clic.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">⚽ 🏀 🤾 Multi-Sports</span>
+                        <span class="tag">📅 Export Agenda</span>
+                        <span class="tag">🔍 Filtres précis</span>
+                    </div>
+                </div>
+                
+                <div class="feature-card card-highlight">
+                    <div class="icon-box"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <h3>Cartographie Intelligente</h3>
+                    <p>
+                        Une vue interactive Leaflet pour visualiser votre zone d'action. 
+                        Le clustering intelligent gère les matchs superposés au même stade pour une navigation fluide.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">🗺️ Vue Globale</span>
+                        <span class="tag">📍 Clustering</span>
+                        <span class="tag">⚡ Leaflet.js</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-route"></i></div>
+                    <h3>Logistique & Coûts</h3>
+                    <p>
+                        Optimisez vos déplacements. Simulez un départ depuis n'importe quelle ville et comparez instantanément le temps de trajet en Voiture vs Train.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">🚗 Voiture vs 🚆 Train</span>
+                        <span class="tag">⏱️ Calcul temps réel</span>
+                        <span class="tag">💸 Choix éco</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+                    <h3>Météo Terrain</h3>
+                    <p>
+                        Anticipez la lumière et la pluie. La météo locale exacte pour l'heure du coup d'envoi s'affiche sur la fiche via l'API Open-Meteo.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">☂️ Risque Pluie</span>
+                        <span class="tag">🌡️ Température</span>
+                        <span class="tag">📷 Matériel adapté</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-envelope-open-text"></i></div>
+                    <h3>Mini-CRM Accréditations</h3>
+                    <p>
+                        Accédez à une base de contacts pré-remplie et générez vos mails en un clic. Suivez ensuite le cycle de vie de vos demandes (Reçue, Refusée).
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">📩 Mails auto-générés</span>
+                        <span class="tag">📊 Suivi Visuel</span>
+                        <span class="tag">⭐ Système de favoris</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-camera-retro"></i></div>
+                    <h3>Boostez votre Portfolio</h3>
+                    <p>
+                        Idéal pour construire votre book. Repérez facilement les matchs "accessibles" (U19 Nationaux, N3) pour multiplier les opportunités de shooting.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">🚀 Accélérateur</span>
+                        <span class="tag">📸 Opportunités</span>
+                        <span class="tag">🎓 Accès Jeunes</span>
+                    </div>
+                </div>
+
+                <div class="feature-card card-highlight">
+                    <div class="icon-box"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h3>Statistiques & Archives</h3>
+                    <p>
+                        Analysez votre saison : Taux de réussite, clubs favoris et diversité (L1, U19, Nat).
+                        Vos matchs validés sont <strong>archivés à vie</strong>, même après leur disparition du calendrier.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">📊 Double Donut</span>
+                        <span class="tag">💾 Sauvegarde Cloud</span>
+                        <span class="tag">🏆 Records</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-server"></i></div>
+                    <h3>Données Actualisées</h3>
+                    <p>
+                        Ne travaillez jamais à l'aveugle. Les calendriers sont mis à jour automatiquement tous les 15 jours avec une visibilité garantie sur 60 jours.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">🔄 Maj Mensuelle</span>
+                        <span class="tag">📅 J+60 Jours</span>
+                        <span class="tag">🤖 Scraping Auto</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon-box"><i class="fa-solid fa-users-viewfinder"></i></div>
+                    <h3>Compte & Synchro</h3>
+                    <p>
+                        Connectez-vous pour synchroniser vos favoris entre PC et Mobile. Votre profil photographe pré-remplit automatiquement vos signatures de mails.
+                    </p>
+                    <div class="tag-container">
+                        <span class="tag">☁️ Google Auth</span>
+                        <span class="tag">📱↔️💻 Sync</span>
+                        <span class="tag">✍️ Signature Auto</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+        <section class="how-it-works reveal" style="padding: 100px 0; background: #080808; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); position: relative;">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 60px;">
+                <h2 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 16px;">Comment ça marche ?</h2>
+                <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">Trois étapes simples pour passer de la planification au bord du terrain.</p>
+            </div>
+            
+            <div class="grid-3" style="gap: 40px; position: relative;">
+                
+                <div class="step-card" style="text-align: center;">
+                    <div class="step-number" style="width: 40px; height: 40px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-weight: 800; box-shadow: 0 0 20px var(--accent-glow);">1</div>
+                    <h3 style="margin-bottom: 12px;">Filtrez & Explorez</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                        Utilisez les filtres par sport (Foot, Basket, Hand) ou la <strong>carte interactive</strong> pour repérer les matchs dans votre zone. Les calendriers sont synchronisés à J+60.
+                    </p>
+                </div>
+
+                <div class="step-card" style="text-align: center;">
+                    <div class="step-number" style="width: 40px; height: 40px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-weight: 800; box-shadow: 0 0 20px var(--accent-glow);">2</div>
+                    <h3 style="margin-bottom: 12px;">Calculez votre trajet</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                        Entrez votre ville. L'algorithme calcule instantanément <strong>le temps de trajet et la météo</strong>. Connectez-vous pour sauvegarder vos préférences.
+                    </p>
+                </div>
+
+                <div class="step-card" style="text-align: center;">
+                    <div class="step-number" style="width: 40px; height: 40px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-weight: 800; box-shadow: 0 0 20px var(--accent-glow);">3</div>
+                    <h3 style="margin-bottom: 12px;">Gérez vos demandes</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                        Générez votre mail via nos templates. Si vous avez complété votre profil, votre <strong>signature (Insta/Portfolio)</strong> est ajoutée automatiquement.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section class="gallery-section reveal">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 40px;">L'interface en détails</h2>
+            
+            <div class="gallery-grid" style="grid-template-columns: 1.5fr 1fr; grid-template-rows: auto;">
+                
+                <div class="gallery-item" style="grid-column: 1 / 2;">
+                    <img src="data/screen_maps.png" alt="Vue Carte Interactive">
+                    <div class="gallery-caption">
+                        <h4>Vue Cartographique</h4>
+                        <p>Repérez les matchs autour de vous en un clin d'œil.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item" style="grid-column: 2 / 3; grid-row: 1 / 3; height: 100%;">
+                    <img src="data/screen_mobile.png" alt="Interface Mobile Fokal Press" style="object-fit: contain; background: #050505;">
+                    <div class="gallery-caption">
+                        <h4>Optimisé pour le Terrain</h4>
+                        <p>Accédez à vos contacts et calendriers directement depuis votre smartphone.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item" style="grid-column: 1 / 2; height: 300px;">
+                    <img src="data/screen_liste.png" alt="Détails Logistique">
+                    <div class="gallery-caption">
+                        <h4>Vue Liste & Dark Mode</h4>
+                        <p>Une interface sombre et compacte pour une lecture optimale de vos données sans fatigue visuelle.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="network-feature reveal" style="padding: 100px 0; background: var(--bg-body); border-bottom: 1px solid var(--border);">
+        <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 60px; flex-wrap: wrap-reverse;">
+            
+            <div style="flex: 1; min-width: 300px; display: flex; justify-content: center; position: relative;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 300px; height: 300px; background: linear-gradient(135deg, #FF2D55, #FF9500); filter: blur(80px); opacity: 0.15; border-radius: 50%; pointer-events: none;"></div>
+                
+                <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 25px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); z-index: 1; width: 100%; max-width: 380px; transform: perspective(1000px) rotateY(5deg) rotateX(2deg); transition: transform 0.3s ease;" onmouseover="this.style.transform='perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1.02)'" onmouseout="this.style.transform='perspective(1000px) rotateY(5deg) rotateX(2deg)'">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                         <div style="width: 50px; height: 50px; border-radius: 50%; background: #FF2D55; display:flex; align-items:center; justify-content:center; color:white; font-size: 20px;"><i class="fa-solid fa-user-group"></i></div>
+                         <div>
+                             <h4 style="margin:0; font-size:1.1rem;">@kiksf4</h4>
+                             <p style="margin:0; color:var(--text-muted); font-size:0.85rem;">Vous invite à couvrir un match !</p>
+                         </div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 15px;">
+                        <span style="font-size: 0.8rem; background: rgba(52, 199, 89, 0.2); color: #34C759; padding: 3px 8px; border-radius: 6px; font-weight: 600;">⚽ FOOT - N2</span>
+                        <p style="margin: 10px 0 0 0; font-size: 1rem; font-weight: 600;">FC Versailles vs Paris 13</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div style="flex: 1; padding: 10px; background: #34C759; color: white; text-align: center; border-radius: 10px; font-weight: 600; font-size: 0.9rem;"><i class="fa-solid fa-check"></i> J'y vais</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="flex: 1; min-width: 300px;">
+                <span style="background: rgba(255, 45, 85, 0.15); color: #FF2D55; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 24px; border: 1px solid rgba(255, 45, 85, 0.3);">
+                    🤝 Réseau de photographes
+                </span>
+                <h2 style="font-size: 3rem; margin-bottom: 24px; line-height: 1.1; font-weight: 800;">
+                    Ne shootez plus<br>
+                    <span style="background: linear-gradient(135deg, #FF2D55 0%, #FF9500 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">jamais seul.</span>
+                </h2>
+                <p style="color: var(--text-muted); font-size: 1.15rem; margin-bottom: 20px; line-height: 1.6; max-width: 500px;">
+                    Découvrez une toute nouvelle dimension : ajoutez vos amis photographes via leur pseudo Instagram pour découvrir leur calendrier.
+                </p>
+                <ul style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; margin-bottom: 35px; padding-left: 20px; list-style-type: none;">
+                    <li style="margin-bottom: 10px;"><i class="fa-solid fa-check" style="color: #FF2D55; margin-right: 8px;"></i> Voyez qui sera présent au stade</li>
+                    <li style="margin-bottom: 10px;"><i class="fa-solid fa-check" style="color: #FF2D55; margin-right: 8px;"></i> Envoyez des invitations directes</li>
+                    <li><i class="fa-solid fa-check" style="color: #FF2D55; margin-right: 8px;"></i> Comparez vos statistiques</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="share-feature reveal" style="padding: 100px 0; background: linear-gradient(to bottom, #0a0a0a, #050505); border-bottom: 1px solid var(--border); overflow: hidden;">
+        <div class="container" style="display: flex; align-items: center; justify-content: space-between; gap: 60px; flex-wrap: wrap;">
+            
+            <div style="flex: 1; min-width: 300px;">
+                <span style="background: rgba(52, 199, 89, 0.15); color: #34C759; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 24px; border: 1px solid rgba(52, 199, 89, 0.3);">
+                    ✨ Dernière Nouveauté
+                </span>
+                <h2 style="font-size: 3rem; margin-bottom: 24px; line-height: 1.1; font-weight: 800;">
+                    Vos stats,<br>
+                    <span class="text-gradient">prêtes à partager.</span>
+                </h2>
+                <p style="color: var(--text-muted); font-size: 1.15rem; margin-bottom: 35px; line-height: 1.6; max-width: 500px;">
+                    Ne gardez pas votre réussite pour vous. Transformez instantanément votre année de photographe en un <strong>visuel impactant</strong> pour vos réseaux sociaux.
+                    <br><br>
+                    Votre bilan mensuel (Taux, Records, Diversité) mérite mieux qu'une simple capture d'écran.
+                </p>
+                <a href="app.html" class="btn btn-secondary" style="border-radius: 50px; padding: 14px 30px; border: 1px solid var(--border); background: rgba(255,255,255,0.05);">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #34C759; margin-right: 10px;"></i> Lancer le Dashboard
+                </a>
+            </div>
+
+            <div style="flex: 1; min-width: 300px; display: flex; justify-content: center; position: relative;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 300px; height: 300px; background: linear-gradient(135deg, #34C759, #0071E3); filter: blur(80px); opacity: 0.15; border-radius: 50%; pointer-events: none;"></div>
+                
+                <div style="transform: perspective(1000px) rotateY(-5deg) rotateX(2deg); transition: transform 0.3s ease;" onmouseover="this.style.transform='perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1.02)'" onmouseout="this.style.transform='perspective(1000px) rotateY(-5deg) rotateX(2deg)'">
+                    <img src="data/screen_stats.png" alt="Exemple de partage réseaux sociaux" style="
+                        display: block;
+                        width: 100%;
+                        max-width: 350px;
+                        border-radius: 24px;
+                        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                    ">
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="faq-section reveal">
+        <div class="container">
+            <h2 class="text-gradient" style="text-align: center; font-size: 2.5rem; margin-bottom: 50px;">Questions fréquentes</h2>
+            <div class="faq-grid">
+                 <div class="faq-item">
+                    <div class="faq-question"><i class="fa-solid fa-user-lock"></i> Dois-je obligatoirement créer un compte ?</div>
+                    <div class="faq-answer">Non. L'outil reste utilisable sans inscription. Cependant, la connexion via Google est recommandée pour <strong>synchroniser vos favoris</strong> entre vos appareils et pré-remplir automatiquement vos mails de demande.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fa-solid fa-database"></i> D'où proviennent les calendriers ?</div>
+                    <div class="faq-answer">Les données sont extraites des sites officiels des fédérations via un script automatisé. Elles sont centralisées et mises à jour tout les 15 jours pour garantir une visibilité à 60 jours.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fa-solid fa-euro-sign"></i> Pourquoi est-ce gratuit ?</div>
+                    <div class="faq-answer">C'est un projet Open Source et bénévole. L'objectif est de simplifier la vie des photographes de sport, pas de faire du profit.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fa-solid fa-circle-plus"></i> Un club ou un lien manque à l'appel ?</div>
+                    <div class="faq-answer">
+                        Le projet est <b>collaboratif</b>. Si vous possédez des liens d'accréditation ou constatez une absence, contactez-moi par email pour suggérer un ajout et en faire profiter toute la communauté.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fa-solid fa-box-archive"></i> Mes matchs disparaissent-ils à la fin du mois ?</div>
+                    <div class="faq-answer">
+                        Le calendrier "live" est actualisé tous les 15 jours, <strong>MAIS</strong> vos matchs validés (favoris "Reçus") sont automatiquement <strong>archivés dans votre espace personnel</strong>. Vous gardez une trace indéfinie de votre saison dans vos statistiques.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="final-cta reveal">
+        <div class="container">
+            <div class="cta-card">
+                <h2 style="font-size: 2.5rem; margin-bottom: 15px;">Prêt à optimiser votre saison ?</h2>
+                <p style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    Rejoignez les photographes qui gagnent des heures de planification chaque semaine.
+                </p>
+                <div class="cta-buttons">
+                    <a href="app.html" class="btn-primary" style="padding: 18px 40px; font-size: 1.1rem; background: #fff; color: var(--accent);">
+                        <i class="fa-solid fa-rocket"></i> Lancer le Dashboard gratuitement
+                    </a>
+                </div>
+                <p style="margin-top: 20px; font-size: 0.9rem; opacity: 0.7;">
+                    <i class="fa-solid fa-check"></i> Connexion Google Optionnelle • <i class="fa-solid fa-check"></i> 100% Open Source
+                </p>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div class="container reveal">
+            <div class="footer-links" style="margin-bottom: 20px;">
+                <a href="https://instagram.com/kiksf4" target="_blank"><i class="fa-brands fa-instagram"></i> Instagram</a>
+                <a href="https://github.com/Kili1n/Fokal-Press" target="_blank"><i class="fa-brands fa-github"></i> GitHub</a>
+                <a href="mailto:contact@fokalPress.fr"><i class="fa-regular fa-envelope"></i> Contact</a>
+                <a href="legal.html"><i class="fa-solid fa-scale-balanced"></i> Mentions Légales</a>
+                <a href="https://lnh.fokalpress.fr" target="_blank" rel="noopener"><i class="fa-solid fa-chart-line"></i> La Starligue en chiffres</a>
+            </div>
+            <p>&copy; 2026 Fokal Press. Développé par Kilian Lentz.</p>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // On sélectionne tous les liens avec la classe .btn-primary
+            const appLinks = document.querySelectorAll('a.btn-primary');
+
+            appLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Si c'est un lien interne (ex: #features), on ne fait rien
+                    if (this.getAttribute('href').startsWith('#')) return;
+
+                    e.preventDefault(); // On bloque la navigation immédiate
+                    const targetUrl = this.href;
+
+                    // 1. On lance l'animation
+                    document.body.classList.add('fade-out');
+
+                    // 2. On attend 500ms avant de changer de page
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 500);
+                });
+            });
+        });
+        // --- SCRIPT DE REVEAL AU SCROLL ---
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // On peut arrêter d'observer l'élément une fois qu'il est apparu
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15 // L'élément doit être visible à 15% pour déclencher l'animation
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+    </script>
+</body>
+</html>
