@@ -409,14 +409,16 @@ async function scrapeFootball(page) {
 
             // 5. Affichage classique ou affichage DEBUG si 0 match
             if (filteredCount === 0) {
-                console.log(`❌ ${teamConfig.name} : 0 match trouvé !`);
-                console.log(`   🔍 --- RAPPORT DE DÉBUG (${found.size} matchs lus dans les données JSON) ---`);
                 if (found.size === 0) {
-                    console.log(`   👉 Aucun match dans l'état JSON ni dans les réponses /api/data/matches (page bloquée ou structure modifiée).`);
+                    // Vraie anomalie : aucune donnée lue (page bloquée ou structure modifiée)
+                    console.log(`❌ ${teamConfig.name} : aucune donnée de match dans la page (page bloquée ou structure modifiée).`);
+                } else if (monthsFailed || monthApiBlocked) {
+                    // Normal quand les mois suivants n'ont pas pu être lus : les matchs actuels de l'équipe sont conservés
+                    console.log(`ℹ️ ${teamConfig.name} : rien de nouveau (mois suivants non lus, matchs actuels conservés).`);
                 } else {
-                    debugReasons.forEach(reason => console.log(`   👉 ${reason}`));
+                    console.log(`ℹ️ ${teamConfig.name} : aucun match à domicile dans les 2 prochains mois (${found.size} matchs lus).`);
                 }
-                console.log(`   ------------------------------------------------------------------`);
+                if (process.env.SCRAPE_DEBUG) debugReasons.forEach(reason => console.log(`   👉 ${reason}`));   // détail : SCRAPE_DEBUG=1
             } else {
                 console.log(`✅ ${teamConfig.name} : ${filteredCount} matchs trouvés.`);
             }
