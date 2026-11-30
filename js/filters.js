@@ -439,7 +439,7 @@ function initSearchAutocomplete() {
             const logo = getLogoUrl(teamName) || 'data/default-team.png';
             
             div.innerHTML = `
-                <img src="${logo}" onerror="this.src='data/default-team.png'"> 
+                <img alt="" src="${logo}" onerror="this.src='data/default-team.png'"> 
                 <span>${teamName}</span>
             `;
 

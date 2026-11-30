@@ -6,7 +6,7 @@ function getAvatarHTML(photoURL, displayName, size = 36) {
 
     return `
     <div style="width: ${px}px; height: ${px}px; background: white; color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: ${Math.round(px/2.5)}px; font-weight: 700; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid var(--border-color);">
-        <img src="${safeUrl}"
+        <img alt="" src="${safeUrl}"
              crossorigin="anonymous"
              style="width: 100%; height: 100%; object-fit: cover;"
              onerror="this.style.display='none'; this.parentNode.innerText='${initial}';">
@@ -55,7 +55,7 @@ function updateLoginUI(isLogged, photoURL) {
         if (isLogged) {
             btn.title = "Mon Compte";
             if (photoURL) {
-                btn.innerHTML = `<img src="${photoURL}" style="width:28px; height:28px; border-radius:50%; border: 2px solid #34C759; object-fit: cover;">`;
+                btn.innerHTML = `<img src="${escapeHtml(photoURL)}" alt="Mon profil" style="width:28px; height:28px; border-radius:50%; border: 2px solid #34C759; object-fit: cover;">`;
             } else {
                 btn.innerHTML = '<i class="fa-solid fa-user-astronaut logged-in-icon"></i>';
             }
@@ -150,7 +150,7 @@ function renderMatches(data) {
             </button>
             <div class="match-header">
                 <div class="team">
-                    <img src="${getLogoUrl(m.home.name)}" class="team-logo" data-team="${m.home.name.replace(/"/g, '&quot;')}" onerror="console.warn('Erreur logo - ' + this.getAttribute('data-team') + ' :', this.src); this.onerror=null; this.src='data/default-team.png'">
+                    <img alt="" src="${getLogoUrl(m.home.name)}" class="team-logo" data-team="${m.home.name.replace(/"/g, '&quot;')}" onerror="console.warn('Erreur logo - ' + this.getAttribute('data-team') + ' :', this.src); this.onerror=null; this.src='data/default-team.png'">
                     <span class="team-name">${m.home.name}</span>
                 </div>
                 <div class="match-center">
@@ -158,7 +158,7 @@ function renderMatches(data) {
                     <div class="vs">VS</div>
                 </div>
                 <div class="team">
-                    <img src="${getLogoUrl(m.away.name)}" class="team-logo" data-team="${m.away.name.replace(/"/g, '&quot;')}" onerror="console.warn('Erreur logo - ' + this.getAttribute('data-team') + ' :', this.src); this.onerror=null; this.src='data/default-team.png'">
+                    <img alt="" src="${getLogoUrl(m.away.name)}" class="team-logo" data-team="${m.away.name.replace(/"/g, '&quot;')}" onerror="console.warn('Erreur logo - ' + this.getAttribute('data-team') + ' :', this.src); this.onerror=null; this.src='data/default-team.png'">
                     <span class="team-name">${m.away.name}</span>
                 </div>
             </div>
@@ -286,7 +286,7 @@ function renderHistory() {
 
             <div class="match-header">
                 <div class="team">
-                    <img src="${homeLogo}" class="team-logo" onerror="this.onerror=null; this.src='data/default-team.png'">
+                    <img alt="" src="${homeLogo}" class="team-logo" onerror="this.onerror=null; this.src='data/default-team.png'">
                     <span class="team-name">${homeName}</span>
                 </div>
                 <div class="match-center">
@@ -294,7 +294,7 @@ function renderHistory() {
                     <div class="vs">VS</div>
                 </div>
                 <div class="team">
-                    <img src="${awayLogo}" class="team-logo" onerror="this.onerror=null; this.src='data/default-team.png'">
+                    <img alt="" src="${awayLogo}" class="team-logo" onerror="this.onerror=null; this.src='data/default-team.png'">
                     <span class="team-name">${awayName}</span>
                 </div>
             </div>
@@ -693,7 +693,7 @@ async function calculateAndShowStats(e) {
 
     // On ajoute un fallback onerror : Si l'image (proxy ou originale) échoue (404), on affiche l'initiale
     document.getElementById('statsUserInitial').innerHTML = proxyUrl 
-        ? `<img src="${proxyUrl}" 
+        ? `<img alt="" src="${proxyUrl}" 
                 crossorigin="anonymous" 
                 data-initial="${initial}"
                 style="width:100%; height:100%; border-radius:50%; object-fit:cover;" 
@@ -822,9 +822,9 @@ async function calculateAndShowStats(e) {
         return `
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <img src="${homeLogo}" style="width: 28px; height: 28px; object-fit: contain;" crossorigin="anonymous">
+                    <img alt="" src="${homeLogo}" style="width: 28px; height: 28px; object-fit: contain;" crossorigin="anonymous">
                     <span style="font-size: 9px; opacity: 0.5;">VS</span>
-                    <img src="${awayLogo}" style="width: 28px; height: 28px; object-fit: contain;" crossorigin="anonymous">
+                    <img alt="" src="${awayLogo}" style="width: 28px; height: 28px; object-fit: contain;" crossorigin="anonymous">
                 </div>
                 <div style="font-size: 11px; font-weight: 600; color: var(--text-primary); text-align:right;">
                     ${sportEmoji} ${displayLvl}
@@ -977,7 +977,7 @@ async function calculateAndShowStats(e) {
 
         favClubEl.innerHTML = `
             <div class="stat-info-main">
-                <img src="${foundLogo || fallback}" 
+                <img alt="" src="${foundLogo || fallback}" 
                     style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;" 
                     onerror="this.src='${fallback}'">
                 <span class="stat-club-name" title="${bestClubTxt}">

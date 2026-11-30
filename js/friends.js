@@ -198,7 +198,7 @@ window.injectFriendsOnCards = async function() {
                          title="@${escapeHtml(user.instagram || 'Inconnu')} ${statusTitle}">
                         
                         <div style="width: 100%; height: 100%; background: white; color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; border: 2px solid var(--card-bg);">
-                            <img src="${safeUrl}" crossorigin="anonymous" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentNode.innerText='${initial}';">
+                            <img alt="" src="${safeUrl}" crossorigin="anonymous" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentNode.innerText='${initial}';">
                         </div>
                         
                         ${statusIconHtml}
@@ -1043,7 +1043,7 @@ function renderFriendHistory(archivesObj) {
                 <div class="match-header" style="flex: 2; display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin-bottom: 0; width: auto;">
                     
                     <div class="team" style="display: flex; flex-direction: row-reverse; align-items: center; width: auto; gap: 8px; margin: 0;">
-                        <img src="${homeLogo}" class="team-logo" style="width: 28px; height: 28px; object-fit: contain;" onerror="this.onerror=null; this.src='data/default-team.png'">
+                        <img alt="" src="${homeLogo}" class="team-logo" style="width: 28px; height: 28px; object-fit: contain;" onerror="this.onerror=null; this.src='data/default-team.png'">
                         <span class="team-name" style="font-size: 12px; text-align: right; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">${homeName}</span>
                     </div>
                     
@@ -1052,7 +1052,7 @@ function renderFriendHistory(archivesObj) {
                     </div>
                     
                     <div class="team" style="display: flex; flex-direction: row; align-items: center; width: auto; gap: 8px; margin: 0;">
-                        <img src="${awayLogo}" class="team-logo" style="width: 28px; height: 28px; object-fit: contain;" onerror="this.onerror=null; this.src='data/default-team.png'">
+                        <img alt="" src="${awayLogo}" class="team-logo" style="width: 28px; height: 28px; object-fit: contain;" onerror="this.onerror=null; this.src='data/default-team.png'">
                         <span class="team-name" style="font-size: 12px; text-align: left; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;">${awayName}</span>
                     </div>
                 </div>

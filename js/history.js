@@ -106,7 +106,7 @@ function refreshManualLists() {
         filteredTeams, 
         (teamName) => {
             const logo = getLogoUrl(teamName) || 'data/default-team.png';
-            return `<img src="${logo}" class="result-icon" onerror="this.src='data/default-team.png'"> <span>${teamName}</span>`;
+            return `<img alt="" src="${logo}" class="result-icon" onerror="this.src='data/default-team.png'"> <span>${teamName}</span>`;
         }
     );
 
@@ -117,7 +117,7 @@ function refreshManualLists() {
         filteredTeams, 
         (teamName) => {
             const logo = getLogoUrl(teamName) || 'data/default-team.png';
-            return `<img src="${logo}" class="result-icon" onerror="this.src='data/default-team.png'"> <span>${teamName}</span>`;
+            return `<img alt="" src="${logo}" class="result-icon" onerror="this.src='data/default-team.png'"> <span>${teamName}</span>`;
         }
     );
 
