@@ -933,61 +933,53 @@ window.shareMatch = function(event, matchId, homeName, awayName) {
     }
 };
 
-async function fetchInstaProfilePic(username) {
-    if (!username) return null;
-    
-    // Nettoyage du pseudo
-    const cleanUser = username.replace('@', '').trim();
-    const url = 'https://instagram120.p.rapidapi.com/api/instagram/userInfo';
+// ---------------------------------------------------------------------------------------------
+//  Photo de profil Instagram (API InstaGapi, offre gratuite = 30 requêtes par mois).
+//  La clé API n'est JAMAIS dans ce fichier : elle reste dans le relais Cloudflare (dossier worker/).
+//  La photo est récupérée UNE fois, réduite à 160 px puis enregistrée dans Firestore sous forme de
+//  data-URL : elle n'expire plus, donc aucune requête de rafraîchissement n'est nécessaire.
+// ---------------------------------------------------------------------------------------------
+function resizeToDataUrl(srcDataUrl, size = 160) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            const side = Math.min(img.width, img.height);                  // recadrage carré centré
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+            canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => reject(new Error('image illisible'));
+        img.src = srcDataUrl;
+    });
+}
 
-    const options = {
-        method: 'POST',
-        headers: {
-            'x-rapidapi-key': 'cc89b1eb44mshde21357fdba7aafp191632jsncd0b3b0b5d6d',
-            'x-rapidapi-host': 'instagram120.p.rapidapi.com',
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            username: cleanUser
-        })
-    };
+async function fetchInstaProfilePic(username) {
+    if (!username || !INSTA_PROXY_URL) {
+        if (username && !INSTA_PROXY_URL) console.warn("Photo Instagram : INSTA_PROXY_URL n'est pas configuré (voir worker/README.md).");
+        return null;
+    }
+    const cleanUser = sanitizeInstagram(String(username).replace('@', '').trim());
+    if (!cleanUser) return null;
+
+    // Mémoire locale 30 jours : un même pseudo ne coûte jamais deux requêtes depuis ce navigateur
+    const cacheKey = 'instaPic:' + cleanUser;
+    try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (cached && cached.pic && Date.now() - cached.ts < 30 * 86400000) return cached.pic;
+    } catch (e) { /* cache illisible : on l'ignore */ }
 
     try {
-        // 1. ENDPOINT CORRIGÉ : /userInfo
-        const response = await fetch(url, options);
-
+        const response = await fetch(`${INSTA_PROXY_URL}?u=${encodeURIComponent(cleanUser)}`);
         if (!response.ok) {
-            console.warn(`Erreur API Instagram (${response.status})`);
+            console.warn(`Photo Instagram indisponible (${response.status})`);
             return null;
         }
-
         const data = await response.json();
-        console.log("Données Instagram reçues :", data);
-
-        // 2. CHEMIN D'ACCÈS CORRIGÉ : result[0].user.hd_profile_pic_url_info
-        let imageUrl = null;
-
-        if (data.result && data.result.length > 0) {
-            const userObj = data.result[0].user;
-            
-            if (userObj && userObj.hd_profile_pic_url_info) {
-                // Souvent 'hd_profile_pic_url_info' est un objet qui contient une propriété 'url'
-                if (userObj.hd_profile_pic_url_info.url) {
-                    imageUrl = userObj.hd_profile_pic_url_info.url;
-                } 
-                // Par sécurité, si c'est directement une chaîne de caractères
-                else if (typeof userObj.hd_profile_pic_url_info === 'string') {
-                    imageUrl = userObj.hd_profile_pic_url_info;
-                }
-            }
-        }
-
-        if (imageUrl) {
-            return `https://wsrv.nl/?url=${encodeURIComponent(imageUrl)}&t=${Date.now()}&maxage=1d`;
-        }
-
-        return null;
-
+        if (!data.pic) return null;
+        const pic = await resizeToDataUrl(data.pic);
+        try { localStorage.setItem(cacheKey, JSON.stringify({ pic, ts: Date.now() })); } catch (e) { /* stockage plein : sans importance */ }
+        return pic;
     } catch (error) {
         console.error("Erreur technique Instagram :", error);
         return null;
@@ -1217,6 +1209,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- AUTO-GUÉRISON DES PHOTOS DE PROFIL ---
 function verifyAndRefreshProfilePicBackground(userData, uid) {
+    // Désactivé : l'offre gratuite de l'API ne compte que 30 requêtes par mois. Les photos sont désormais stockées
+    // en data-URL (elles n'expirent plus) et chacun met à jour la sienne depuis app.js. On ne rafraîchit plus celles des autres.
+    return;
     if (!userData || !userData.instagram) return;
 
     const currentUrl = userData.photoURL || "";
@@ -1261,6 +1256,7 @@ function verifyAndRefreshProfilePicBackground(userData, uid) {
 
 // --- VÉRIFICATION FOREGROUND (ON ATTEND LA NOUVELLE PHOTO) ---
 async function ensureValidProfilePic(userData, uid) {
+    return userData ? userData.photoURL : null;                   // plus de rafraîchissement des photos des autres (quota API)
     if (!userData || !userData.instagram) return userData.photoURL;
 
     const currentUrl = userData.photoURL || "";

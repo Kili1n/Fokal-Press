@@ -699,22 +699,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     // 1. Vérification : L'utilisateur a-t-il un Instagram renseigné ?
                     const hasInsta = userData.instagram && userData.instagram.trim() !== "";
 
-                    // 2. Vérification : L'URL actuelle est-elle à l'ancien format ?
-                    // Si l'URL ne contient pas "t=" (notre nouveau paramètre temps), c'est une vieille URL cache
-                    const isOldUrlFormat = userData.photoURL && !userData.photoURL.includes('t=');
+                    // 2. Vérification : la photo est-elle déjà enregistrée en data-URL (format définitif, n'expire jamais) ?
+                    const isStoredPic = isPersistentAvatar(userData.photoURL);
 
-                    // 3. Vérification du délai (pour ne pas spammer l'API à chaque rechargement de page)
-                    const lastCheck = localStorage.getItem('last_insta_check');
+                    // 3. Délai d'essai : l'offre gratuite de l'API ne compte que 30 requêtes par mois, donc UN essai
+                    //    par semaine et par navigateur au maximum, succès ou non.
+                    const lastTry = Number(localStorage.getItem('last_insta_try') || 0);
                     const now = Date.now();
-                    // On revérifie si ça fait plus de 1h (3600000ms) OU si on n'a jamais vérifié
-                    const isTimeToCheck = !lastCheck || (now - lastCheck > 3600000);
+                    const canTry = now - lastTry > 7 * 86400000;
 
                     // --- CONDITION DE MISE À JOUR ---
-                    // On met à jour SI : (Il a Insta) ET (C'est une vieille URL OU le délai est passé)
-                    if (hasInsta && (isOldUrlFormat || isTimeToCheck)) {
-                        console.log("🔄 Mise à jour automatique de la photo Instagram pour l'ancien user...");
-                        
-                        // On appelle la fonction (qui contient maintenant le correctif JSON.stringify et le timestamp)
+                    // On convertit SEULEMENT si : il a un Instagram ET sa photo n'est pas encore au format définitif ET le délai est passé
+                    if (hasInsta && !isStoredPic && canTry && INSTA_PROXY_URL) {
+                        localStorage.setItem('last_insta_try', now);
+                        console.log("🔄 Récupération de la photo Instagram (une seule fois, puis stockée)...");
+
                         fetchInstaProfilePic(userData.instagram).then(newUrl => {
                             if (newUrl) {
                                 // A. Mise à jour Firestore (Sauvegarde définitive)

@@ -56,9 +56,19 @@ function avatarInitial(name) {
     return /^[\p{L}\p{N}]$/u.test(ch) ? ch.toUpperCase() : 'U';
 }
 
-// URL d'avatar : uniquement http(s), passée par le proxy wsrv.nl sauf si elle y est déjà. Chaîne vide sinon.
+// Adresse du relais Cloudflare qui interroge l'API Instagram (InstaGapi) sans exposer la clé. Voir worker/README.md.
+// Tant qu'elle est vide, la récupération des photos Instagram est désactivée (on garde photo Google / initiale).
+const INSTA_PROXY_URL = 'https://fokalpress-insta.lentzkilian.workers.dev';
+
+// Photo enregistrée en data-URL (réduite, jamais expirée) : c'est le format produit par fetchInstaProfilePic.
+function isPersistentAvatar(url) {
+    return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(url || ''));
+}
+
+// URL d'avatar : uniquement http(s) ou data-URL image, passée par le proxy wsrv.nl sauf si elle y est déjà. Chaîne vide sinon.
 function proxiedAvatarUrl(photoURL) {
     const raw = String(photoURL || '').trim();
+    if (isPersistentAvatar(raw)) return raw;
     if (!/^https?:\/\//i.test(raw)) return '';
     if (/^https:\/\/(wsrv\.nl|ui-avatars\.com)\//i.test(raw)) return raw;
     return `https://wsrv.nl/?url=${encodeURIComponent(raw)}&maxage=1d`;
